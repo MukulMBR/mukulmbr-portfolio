@@ -1,5 +1,6 @@
+import { Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { ArrowUpRight, Github, Globe, Layers, Sparkles } from "lucide-react";
+import { ArrowUpRight, Github } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 import { FEATURED_PROJECTS, PROFILE, type ProjectItem } from "@/lib/portfolio-schema";
 
@@ -76,7 +77,7 @@ function ProjectBentoCard({ project, index }: { project: ProjectItem; index: num
       </div>
 
       {/* Card footer CTA buttons */}
-      <div className="mt-6 pt-4 border-t border-border/60 flex items-center justify-between gap-3">
+      <div className="mt-6 pt-4 border-t border-border/60 flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-2">
           {project.codeUrl && (
             <a
@@ -89,6 +90,16 @@ function ProjectBentoCard({ project, index }: { project: ProjectItem; index: num
               <Github className="h-3.5 w-3.5" />
               <span>Source</span>
             </a>
+          )}
+          {project.caseStudySlug && project.liveUrl && (
+            <Link
+              to="/work/$slug"
+              params={{ slug: project.caseStudySlug }}
+              onClick={() => trackEvent("project_click", { project: project.name, dest: "case_study" })}
+              className="inline-flex items-center gap-1 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1.5 text-xs font-semibold text-cyan-300 transition hover:bg-cyan-400/20"
+            >
+              <span>Case Study</span>
+            </Link>
           )}
         </div>
 
@@ -103,12 +114,22 @@ function ProjectBentoCard({ project, index }: { project: ProjectItem; index: num
             <span>Live Platform</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
           </a>
+        ) : project.caseStudySlug ? (
+          <Link
+            to="/work/$slug"
+            params={{ slug: project.caseStudySlug }}
+            onClick={() => trackEvent("project_click", { project: project.name, dest: "case_study" })}
+            className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3.5 py-1.5 text-xs font-bold text-cyan-300 transition hover:bg-cyan-400/20"
+          >
+            <span>Case Study</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </Link>
         ) : (
           <a
             href="#contact"
             className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground"
           >
-            <span>Case Study</span>
+            <span>Inquire</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
           </a>
         )}

@@ -16,6 +16,7 @@ export interface ProjectItem {
   accentGradient: string;
   liveUrl?: string;
   codeUrl?: string;
+  caseStudySlug?: string;
   isFeatured?: boolean;
 }
 
@@ -62,11 +63,30 @@ export const PROFILE = {
   ],
 };
 
-/* ================== FEATURED PRODUCTS (11 PROJECTS) ================== */
+/* ================== FEATURED PRODUCTS (12 PROJECTS) ================== */
 export const FEATURED_PROJECTS: ProjectItem[] = [
   {
-    id: "mukul-dental",
+    id: "annapurna-agro-shield",
     number: "01",
+    name: "Annapurna Agro Shield",
+    category: "AgriTech · Bilingual Commerce",
+    overview:
+      "Bilingual (Telugu & English) crop-protection storefront and spray tank dosage platform built with React 19, Firebase, and responsive mobile/desktop shells.",
+    problem:
+      "Farmers struggled with dosage guesswork across 15L/16L sprayers vs 200L orchard barrels, weather timing, and checking genuine CIB&RC formulations in Telugu.",
+    architecture:
+      "Dual adaptive Desktop/Mobile React shells, live weather spray-safety analyzer, real-time tank dosage calculator, Firestore inventory admin drawer, and WhatsApp order dispatch.",
+    impact:
+      "Eliminated manual dosage calculation errors and unified crop-pest lookup, live inventory, and bilingual ordering into a fast zero-friction web app.",
+    stack: ["React 19", "TypeScript", "Tailwind v4", "Firebase", "i18next", "Three.js"],
+    accentGradient: "from-emerald-500/25 to-lime-500/15",
+    liveUrl: "https://agro.mukulmbr.in",
+    caseStudySlug: "annapurna-agro-shield",
+    isFeatured: true,
+  },
+  {
+    id: "mukul-dental",
+    number: "02",
     name: "Mukul Dental Hospital",
     category: "Healthcare · Production Web",
     overview: "State-of-the-art dental surgical portal for Dr. Mukul, MDS OMFS, serving Whitefield, Bengaluru.",
@@ -80,7 +100,7 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
   },
   {
     id: "sadhvi-grains",
-    number: "02",
+    number: "03",
     name: "Sadhvi Grains",
     category: "Retail & Commerce · Web",
     overview: "Modern digital storefront for Sadhvi Grains showcasing organic grains, pricing, and bulk inquiries.",
@@ -94,7 +114,7 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
   },
   {
     id: "mbr-bus-tracker",
-    number: "03",
+    number: "04",
     name: "MBR Bus Tracker",
     category: "Realtime Transit · IoT",
     overview: "Live campus transit tracker showing vehicle position, dynamic polyline route, and predictive ETA.",
@@ -109,7 +129,7 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
   },
   {
     id: "emergent",
-    number: "04",
+    number: "05",
     name: "Emergent AI Platform",
     category: "GenAI · Product Architecture",
     overview: "AI blueprinting platform that converts raw founder ideas into structured technical roadmaps.",
@@ -119,11 +139,12 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     stack: ["React", "Gemini API", "Node.js", "Firebase"],
     accentGradient: "from-violet-500/20 to-cyan-500/15",
     codeUrl: "https://github.com/MukulMBR/Emergent",
+    caseStudySlug: "emergent",
     isFeatured: true,
   },
   {
     id: "ai-voice-assistant",
-    number: "05",
+    number: "06",
     name: "Autonomous Voice Assistant",
     category: "Voice AI · Speech Recognition",
     overview: "Hands-free voice assistant with real-time speech-to-text, LLM reasoning, and natural audio synthesis.",
@@ -137,7 +158,7 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
   },
   {
     id: "smart-posture",
-    number: "06",
+    number: "07",
     name: "Smart Posture",
     category: "HealthTech · Mobile App",
     overview: "Spine posture monitoring app with real-time sensor analytics, animated feedback, and ergonomic tracking.",
@@ -147,11 +168,12 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     impact: "Delivered kind, non-intrusive micro-feedback that improved ergonomics across study participants.",
     accentGradient: "from-emerald-500/20 to-teal-500/15",
     codeUrl: "https://github.com/MukulMBR/Smart-Posture",
+    caseStudySlug: "smart-posture",
     isFeatured: true,
   },
   {
     id: "telegram-gemini-bot",
-    number: "07",
+    number: "08",
     name: "Telegram Gemini AI Bot",
     category: "AI Automation · Chatbot",
     overview: "Always-on multi-modal conversational AI assistant operating within Telegram messenger.",
@@ -161,10 +183,11 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
     impact: "Handled 1,000+ automated community queries with zero downtime.",
     accentGradient: "from-cyan-500/20 to-violet-500/15",
     codeUrl: "https://github.com/MukulMBR/Telegram-Gemini-Bot",
+    caseStudySlug: "telegram-gemini-bot",
   },
   {
     id: "bdm-travels",
-    number: "08",
+    number: "09",
     name: "BDM Travels",
     category: "TravelTech · Mobile",
     overview: "Mobile-first itinerary planning, hotel booking, and curated tour package discovery engine.",
@@ -176,7 +199,7 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
   },
   {
     id: "coupons-app",
-    number: "09",
+    number: "10",
     name: "Coupons App",
     category: "FinTech & Deals · Mobile",
     overview: "Curated deal discovery app aggregating verified discount vouchers, expiry alerts, and cashback.",
@@ -189,7 +212,7 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
   },
   {
     id: "water-level-monitor",
-    number: "10",
+    number: "11",
     name: "IoT Water Level Monitor",
     category: "IoT & Smart Cities",
     overview: "Remote tank telemetry dashboard measuring live water volumes with automated pump shut-off.",
@@ -202,7 +225,7 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
   },
   {
     id: "asthachamma",
-    number: "11",
+    number: "12",
     name: "Asthachamma Cultural Portal",
     category: "Culture & EdTech",
     overview: "Traditional Indian board game and cultural lore resurrected with modern interactive web physics.",

@@ -29,6 +29,61 @@ const OG_IMAGES: Record<string, string> = {
 
 export const caseStudies: CaseStudy[] = [
   {
+    slug: "annapurna-agro-shield",
+    name: "Annapurna Agro Shield",
+    liveUrl: "https://agro.mukulmbr.in",
+    tag: "AgriTech · Bilingual E-Commerce & Agronomy",
+    summary:
+      "A bilingual (Telugu & English) crop-protection platform featuring a spray tank dosage calculator, live Open-Meteo spray safety weather verdicts, Firebase inventory/admin controls, and dedicated adaptive Mobile & Desktop interfaces.",
+    stack: ["React 19", "TypeScript", "Tailwind CSS v4", "Firebase", "i18next", "Three.js"],
+    role: "Creator & Full-Stack Architect",
+    year: "2026",
+    problem:
+      "Growers often miscalculate chemical dilution across 15L/16L backpack sprayers versus 200L orchard barrels, spray in unsuitable wind/rain windows, and struggle to compare genuine CIB&RC formulations in their native Telugu language.",
+    architecture: [
+      {
+        title: "Dual adaptive Desktop & Mobile shells",
+        body: "Viewport classification routes users seamlessly into either a thumb-zone bottom-dock mobile web app or a full-width desktop showcase with lazy-loaded 3D interactive bottle inspection.",
+      },
+      {
+        title: "Precision Spray Tank & Compatibility Engine",
+        body: "Pure TypeScript calculation utilities compute per-tank ml/gram doses, recommended shop pack combinations (minimizing leftover chemical waste), tank-mix compatibility warnings, and WhatsApp order payloads.",
+      },
+      {
+        title: "Live Spray Weather & Firestore Inventory Admin",
+        body: "Integrates live wind, temperature, ΔT humidity, and rain probability rules from Open-Meteo to output clear Safe/Caution/Stop spraying verdicts, paired with an authenticated Firebase owner drawer for live stock and pricing updates.",
+      },
+    ],
+    decisions: [
+      {
+        title: "Bilingual i18next parity across every domain model",
+        body: "Every product molecule, crop profile, pest symptom, and safety warning carries first-class Telugu and English strings so farmers and store operators switch languages instantaneously without reload.",
+      },
+      {
+        title: "Decoupled repository & future custom domain readiness",
+        body: "Built as an independent Vite application with isolated Firebase rules, asset pipelines, and bilingual sitemap/metadata so it deploys standalone on its own GitHub repository and custom domain.",
+      },
+    ],
+    bottlenecks: [
+      {
+        title: "Optimal pack splitting across multi-acre sprays",
+        body: "Greedy division often recommended awkward multi-bottle combinations. Implemented a bounded pack optimizer prioritizing minimum waste across standard retail pack sizes.",
+      },
+      {
+        title: "First-paint weight on rural 4G connections",
+        body: "Code-split the Three.js bottle studio behind React.lazy and shipped inline SVG crop emblems plus compressed WebP product imagery so catalog browsing stays instant on mobile.",
+      },
+    ],
+    impact: [
+      "Full bilingual (te-IN / en-IN) crop lookup, voice search, and WhatsApp advisory flow.",
+      "Zero-guesswork spray tank dosage and pack cost estimator verified with unit tests.",
+      "Independent codebase ready for dedicated GitHub hosting and standalone domain launch.",
+    ],
+    accent: "from-emerald-500/30 to-lime-400/20",
+    ogImage: OG_IMAGES.emergent,
+  },
+
+  {
     slug: "emergent",
     name: "Emergent",
     tag: "AI Product Platform",
