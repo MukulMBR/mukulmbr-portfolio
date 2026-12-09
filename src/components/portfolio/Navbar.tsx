@@ -41,8 +41,7 @@ export function Navbar() {
   }, []);
 
   const navLinks = [
-    { href: "#motion-hub", id: "motion-hub", label: "Motion Hub 📡", isHighlight: true },
-    { href: "#work", id: "work", label: "Featured Work" },
+    { href: "#work", id: "work", label: "Featured Work", isHighlight: true },
     { href: "#expertise", id: "expertise", label: "Engineering Stack" },
     { href: "#timeline", id: "timeline", label: "Evolution" },
     { href: "#contact", id: "contact", label: "Contact" },
@@ -190,12 +189,12 @@ export function Navbar() {
                   WhatsApp Direct 💬
                 </a>
                 <a
-                  href={PROFILE.motionHubUrl}
+                  href={PROFILE.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-xs font-bold text-cyan-400 hover:underline"
                 >
-                  Launch Hub (28 Engines) 🚀
+                  GitHub Projects →
                 </a>
               </div>
             </nav>

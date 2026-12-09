@@ -5,6 +5,7 @@ type EventName =
   | "page_view"
   | "project_click"
   | "contact_submit"
+  | "contact_channel"
   | "contact_success"
   | "contact_error"
   | "resume_download"

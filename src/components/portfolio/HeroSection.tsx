@@ -155,7 +155,7 @@ export function HeroSection() {
       <div className="pointer-events-none absolute inset-0 max-w-7xl mx-auto">
         <FloatingBadge
           icon={Radio}
-          label="8D HRTF WebAudio"
+          label="Realtime Cloud & IoT"
           x="78%"
           y="18%"
           delay={0.3}
@@ -163,7 +163,7 @@ export function HeroSection() {
         />
         <FloatingBadge
           icon={Code2}
-          label="React 19 & TypeScript"
+          label="React 19, Angular & TS"
           x="84%"
           y="42%"
           delay={0.6}
@@ -179,7 +179,7 @@ export function HeroSection() {
         />
         <FloatingBadge
           icon={Shield}
-          label="100% Client-Side Privacy"
+          label="Flutter & Spring Boot"
           x="10%"
           y="72%"
           delay={1.1}
@@ -210,8 +210,8 @@ export function HeroSection() {
             transition={{ duration: 0.7, delay: 0.1 }}
             className="mt-6 font-display text-[42px] sm:text-[62px] md:text-[80px] font-extrabold leading-[1.03] tracking-tight text-foreground"
           >
-            Engineering <span className="text-gradient-cyber">spatial web apps</span> &{" "}
-            <span className="shimmer-text">browser-native engines.</span>
+            Engineering <span className="text-gradient-cyber">scalable web apps</span> &{" "}
+            <span className="shimmer-text">intelligent AI products.</span>
           </motion.h1>
 
           {/* Subheading */}
@@ -222,8 +222,8 @@ export function HeroSection() {
             className="mt-6 max-w-2xl text-base sm:text-lg md:text-xl leading-relaxed text-muted-foreground"
           >
             Hi, I'm <strong className="text-foreground font-semibold">{PROFILE.name}</strong>. I architect
-            complete digital products—from <span className="text-cyan-400">28 client-side WebAudio DSP engines</span> to
-            real-time transit radars, mobile applications, and intelligent systems.
+            complete digital products—from <span className="text-cyan-400">production web platforms & real-time transit systems</span> to
+            cross-platform mobile apps and applied AI workflows.
           </motion.p>
 
           {/* Call to action cluster */}
@@ -234,18 +234,18 @@ export function HeroSection() {
             className="mt-9 flex flex-wrap items-center gap-3.5"
           >
             <a
-              href="#motion-hub"
+              href="#work"
               className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-cyan-400 via-indigo-400 to-emerald-400 px-6 py-3.5 text-sm font-extrabold text-slate-950 shadow-glow transition hover:scale-105 active:scale-95"
             >
-              <span>Explore Motion Hub (28 Engines)</span>
+              <span>Explore Featured Work</span>
               <ArrowUpRight className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </a>
 
             <a
-              href="#work"
+              href="#expertise"
               className="inline-flex items-center gap-2 rounded-full border border-border glass px-6 py-3.5 text-sm font-semibold text-foreground transition hover:border-cyan-400/40 hover:bg-foreground/5 active:scale-95"
             >
-              <span>View Shipped Work</span>
+              <span>Engineering Stack</span>
             </a>
 
             <a

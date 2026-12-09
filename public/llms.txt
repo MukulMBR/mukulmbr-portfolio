@@ -1,25 +1,14 @@
 # Mukul Bushi Reddy M — Personal Portfolio & Technical Context
 
 > Official Developer Portfolio: https://mukulmbr.in
-> Online Tools Ecosystem: https://tools.mukulmbr.in
 > GitHub: https://github.com/MukulMBR
 > LinkedIn: https://www.linkedin.com/in/mukulmbr
 
 ## About Mukul Bushi Reddy M
-Mukul Bushi Reddy M is a Frontend Developer specializing in Angular, TypeScript, React, Spring Boot, AI Application Integration, and Modern Motion UI/UX.
+Mukul Bushi Reddy M is a Frontend & Full-Stack Developer specializing in Angular, TypeScript, React, Flutter, Spring Boot, AI Application Integration, and Modern Motion UI/UX.
 
 ## Core Technical Skills
 - **Frontend Frameworks**: Angular, TypeScript, React 19, RxJS, Next.js, Vite
-- **UI & Motion Design**: Tailwind CSS v4, Framer Motion, GSAP, Glassmorphism, 3D CSS Transforms, shadcn/ui
-- **Backend & DevOps**: Spring Boot, REST APIs, Kotlin, SQL, Firebase, Docker, Cloudflare Pages, Git
-- **AI & Telemetry Integration**: Gemini Live WebSocket API, Ollama, Client-Side Media Processing, Live GPS Telemetry Systems
-
-## Online Tools Suite (https://tools.mukulmbr.in)
-- Live GPS Telemetry Radar
-- Universal Media Downloader
-- Prompt Video Editor & Video Trimmer Studio
-- Video Enhancer & AI Upscaler (RealESRGAN / GFPGAN)
-- Audio Trimmer, Extractor & TTS Speech Studio
-- AI Subtitle Generator & Channel Automation
-- GIF Studio, Thumbnail Generator & Screen Recorder
-- Watermark Removal & Video Compressor Studio
+- **UI & Motion Design**: Tailwind CSS v4, Framer Motion, Glassmorphism, 3D CSS Transforms, shadcn/ui
+- **Backend & DevOps**: Spring Boot, Node.js, Kotlin, SQL, Firebase, Docker, Cloudflare Pages, Git
+- **Mobile & AI Integration**: Flutter, Dart, Gemini API, SpeechRecognition, Live GPS Telemetry Systems

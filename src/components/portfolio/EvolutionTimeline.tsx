@@ -16,7 +16,7 @@ export function EvolutionTimeline() {
             Evolutionary <span className="text-gradient-cyber">Journey</span>
           </h2>
           <p className="mt-3 max-w-2xl text-sm sm:text-base text-muted-foreground leading-relaxed">
-            From deep frontend mastery to architecting 28 browser-native engines and applied AI systems.
+            From deep frontend mastery to shipping full-stack web portals, mobile apps, and applied AI systems.
           </p>
         </div>
       </div>

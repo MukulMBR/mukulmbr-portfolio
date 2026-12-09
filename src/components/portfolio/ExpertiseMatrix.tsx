@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Brain, Code2, Database, GitBranch, Radio, Server, Sparkles, Star } from "lucide-react";
+import { Brain, Code2, Server, Smartphone, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import { EXPERTISE_DOMAINS, PROFILE } from "@/lib/portfolio-schema";
 
@@ -89,7 +89,7 @@ function GitHubLiveStream() {
 export function ExpertiseMatrix() {
   const domainIcons: Record<string, any> = {
     frontend: Code2,
-    "audio-dsp": Radio,
+    "mobile-iot": Smartphone,
     "backend-cloud": Server,
     "ai-systems": Brain,
   };

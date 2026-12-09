@@ -1,4 +1,4 @@
-import { ArrowUp, Github, Linkedin, Mail, MessageCircle, Radio } from "lucide-react";
+import { ArrowUp, Github, Linkedin, MessageCircle } from "lucide-react";
 import { PROFILE } from "@/lib/portfolio-schema";
 
 export function Footer() {
@@ -18,21 +18,12 @@ export function Footer() {
             <span className="font-display text-sm font-bold text-foreground">Mukul Bushi Reddy M</span>
           </div>
           <p className="text-xs text-muted-foreground">
-            Architecting high-performance web engineering applications & browser-native spatial tools.
+            Architecting high-performance web applications, mobile platforms & applied AI systems.
           </p>
         </div>
 
         {/* Social and quick links */}
         <div className="flex items-center gap-4 text-xs">
-          <a
-            href={PROFILE.motionHubUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="flex items-center gap-1 text-cyan-400 hover:text-cyan-300 font-bold"
-          >
-            <Radio className="h-3.5 w-3.5" />
-            <span>Motion Hub (28 Tools)</span>
-          </a>
 
           <a
             href={PROFILE.githubUrl}

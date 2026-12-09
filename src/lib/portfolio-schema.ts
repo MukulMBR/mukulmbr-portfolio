@@ -1,28 +1,7 @@
 /**
- * Semantic Schema Mapping for Mukul's Portfolio & Motion Hub Architecture
+ * Semantic Schema Mapping for Mukul's Portfolio Architecture
  * Author: Mukul Bushi Reddy M
  */
-
-export interface MotionHubEngine {
-  id: string;
-  name: string;
-  suite: "video" | "audio" | "radar" | "ai" | "utility";
-  number: string;
-  tagline: string;
-  description: string;
-  clientSideTech: string;
-  liveUrl: string;
-  isFlagship?: boolean;
-}
-
-export interface MotionHubSuite {
-  id: "video" | "audio" | "radar" | "ai" | "utility";
-  title: string;
-  tag: string;
-  accent: string;
-  iconName: string;
-  engines: MotionHubEngine[];
-}
 
 export interface ProjectItem {
   id: string;
@@ -64,7 +43,7 @@ export const PROFILE = {
   handle: "@MukulMBR",
   headline: "Web Engineering Architect & Product Builder",
   subheadline:
-    "Building high-performance web systems, browser-native multimedia engines, WebAudio DSP, and spatial digital products with zero server latency.",
+    "Building high-performance web systems, cross-platform mobile apps, realtime cloud pipelines, and applied AI digital products.",
   location: "Bengaluru / Hyderabad, India",
   availability: "Available for High-Impact Roles & Product Engineering",
   email: "mukulmotakatla7@gmail.com",
@@ -74,261 +53,14 @@ export const PROFILE = {
   githubUrl: "https://github.com/MukulMBR",
   linkedinUrl: "https://www.linkedin.com/in/mukulmbr",
   portfolioUrl: "https://mukulmbr.in",
-  motionHubUrl: "https://tools.mukulmbr.in",
   formSubmitEndpoint: "https://formsubmit.co/ajax/f6801d5d67a8d9a690db97dd976ffa6f",
   stats: [
-    { value: "28", label: "Browser Engines", sub: "100% Client-Side" },
+    { value: "11+", label: "Case Studies", sub: "End-to-End Architecture" },
     { value: "14+", label: "Products Shipped", sub: "Web, Mobile & AI" },
-    { value: "20+", label: "Core Technologies", sub: "React, TS, WebAudio" },
+    { value: "20+", label: "Core Technologies", sub: "React, Angular, TS" },
     { value: "3+", label: "Years Shipping", sub: "Production Systems" },
   ],
 };
-
-/* ================== MBR MOTION HUB SUITES (28 ENGINES) ================== */
-export const MOTION_HUB_SUITES: MotionHubSuite[] = [
-  {
-    id: "audio",
-    title: "Audio & Speech DSP",
-    tag: "HRTF & Neural WebAudio",
-    accent: "from-cyan-400 to-indigo-500",
-    iconName: "Mic",
-    engines: [
-      {
-        id: "vocal-remover",
-        name: "AI Vocal & Stem Isolator",
-        suite: "audio",
-        number: "Tool #21",
-        tagline: "Acapella & Karaoke in browser RAM",
-        description: "Mid-side phase cancellation and spectral frequency division executing client-side.",
-        clientSideTech: "WebAudio API + AudioWorklet",
-        liveUrl: "https://tools.mukulmbr.in/?tool=vocal-remover",
-        isFlagship: true,
-      },
-      {
-        id: "spatial-audio-8d",
-        name: "8D Spatial Audio Studio",
-        suite: "audio",
-        number: "Tool #22",
-        tagline: "360° Binaural HRTF Audio Panning",
-        description: "Real-time spherical acoustic orbit with algorithmic convolution room impulse reverbs.",
-        clientSideTech: "PannerNode + HRTF Convolution",
-        liveUrl: "https://tools.mukulmbr.in/?tool=spatial-audio-8d",
-        isFlagship: true,
-      },
-      {
-        id: "audio-denoise",
-        name: "Spectral Noise Suppressor",
-        suite: "audio",
-        number: "Tool #24",
-        tagline: "Clean Spoken Dialogue",
-        description: "Adaptive FFT noise gate removing motor hum and background hiss without phase warble.",
-        clientSideTech: "WebAssembly + FFT Filters",
-        liveUrl: "https://tools.mukulmbr.in/?tool=audio-denoise",
-      },
-      {
-        id: "speech-transcriber",
-        name: "Speech-to-Text Transcriber",
-        suite: "audio",
-        number: "Tool #25",
-        tagline: "Real-Time Voice Dictation",
-        description: "Zero-latency continuous dictation with punctuation formatting in 12+ Indian languages.",
-        clientSideTech: "Web Speech Recognition API",
-        liveUrl: "https://tools.mukulmbr.in/?tool=speech-transcriber",
-      },
-      {
-        id: "audio-normalizer",
-        name: "Broadcast LUFS Normalizer",
-        suite: "audio",
-        number: "Tool #26",
-        tagline: "Social Media Master Levels",
-        description: "EBU R128 loudness measurement with peak dynamic limiter to prevent feed clipping.",
-        clientSideTech: "WebAudio DynamicsCompressor",
-        liveUrl: "https://tools.mukulmbr.in/?tool=audio-normalizer",
-      },
-      {
-        id: "tempo-pitch-shifter",
-        name: "Pitch & Harmonic Shifter",
-        suite: "audio",
-        number: "Tool #27",
-        tagline: "Phase Vocoder Time-Stretch",
-        description: "Independent pitch transposition (±12 semitones) without tempo distortion.",
-        clientSideTech: "AudioWorklet Processor",
-        liveUrl: "https://tools.mukulmbr.in/?tool=tempo-pitch-shifter",
-      },
-    ],
-  },
-  {
-    id: "video",
-    title: "Video & Spatial Studio",
-    tag: "Canvas & 60fps Video",
-    accent: "from-purple-400 to-pink-500",
-    iconName: "Video",
-    engines: [
-      {
-        id: "safe-zone-simulator",
-        name: "Shorts & Reels Safe-Zone 3D",
-        suite: "video",
-        number: "Tool #20",
-        tagline: "Instagram & YouTube UI Overlay Preview",
-        description: "Simulate vertical 9:16 videos inside 50+ flagship 3D smartphone viewports to guarantee 0% UI collision.",
-        clientSideTech: "CSS 3D Transforms + Canvas",
-        liveUrl: "https://tools.mukulmbr.in/?tool=safe-zone-simulator",
-        isFlagship: true,
-      },
-      {
-        id: "audiogram-generator",
-        name: "Audiogram Waveform Video Studio",
-        suite: "video",
-        number: "Tool #23",
-        tagline: "Podcast & Voice Note 60fps Video",
-        description: "Generate animated reactive audiograms, captions, and gradient progress cards for Reels.",
-        clientSideTech: "HTML5 Canvas + MediaRecorder",
-        liveUrl: "https://tools.mukulmbr.in/?tool=audiogram-generator",
-        isFlagship: true,
-      },
-      {
-        id: "video-merger",
-        name: "Client-Side Video Stitcher",
-        suite: "video",
-        number: "Tool #15",
-        tagline: "Zero Server Upload Clip Assembly",
-        description: "Merge multiple video clips with cross-dissolve transitions directly in browser memory.",
-        clientSideTech: "WebCodecs + MediaStream API",
-        liveUrl: "https://tools.mukulmbr.in/?tool=video-merger",
-      },
-      {
-        id: "video-frame-sampler",
-        name: "High-Res Frame Extractor",
-        suite: "video",
-        number: "Tool #16",
-        tagline: "Lossless Thumbnail Grabber",
-        description: "Extract lossless PNG keyframes and color histograms at exact sub-second timestamps.",
-        clientSideTech: "OffscreenCanvas + Blob Engine",
-        liveUrl: "https://tools.mukulmbr.in/?tool=frame-sampler",
-      },
-      {
-        id: "subtitle-burner",
-        name: "Word-Highlight Subtitle Styler",
-        suite: "video",
-        number: "Tool #17",
-        tagline: "Karaoke-Style Kinetic Captions",
-        description: "Auto-synced highlighted text badges with frosted glass backgrounds for viral shorts.",
-        clientSideTech: "Canvas 2D Rendering Engine",
-        liveUrl: "https://tools.mukulmbr.in/?tool=subtitle-burner",
-      },
-      {
-        id: "delogo-watermark",
-        name: "In-Browser Watermark Filter",
-        suite: "video",
-        number: "Tool #18",
-        tagline: "Lossless Logo Interpolation",
-        description: "Feathered spatial blending filter to erase corner logos from user video files.",
-        clientSideTech: "ImageData Convolution Filters",
-        liveUrl: "https://tools.mukulmbr.in/?tool=delogo",
-      },
-    ],
-  },
-  {
-    id: "radar",
-    title: "Transit & Spatial Telemetry",
-    tag: "Real-Time Geo & GPS",
-    accent: "from-emerald-400 to-teal-500",
-    iconName: "Radio",
-    engines: [
-      {
-        id: "bus-tracker",
-        name: "Live Transit Telemetry Radar",
-        suite: "radar",
-        number: "Radar #1",
-        tagline: "Real-Time Bus Tracking & ETA",
-        description: "Interactive transit radar with live vehicle velocity, route polyline, and station arrival alarms.",
-        clientSideTech: "Leaflet JS + GeoLocation API",
-        liveUrl: "https://tools.mukulmbr.in/?tool=bus-tracker",
-        isFlagship: true,
-      },
-      {
-        id: "speedometer-hud",
-        name: "Spatial Telemetry Speedometer",
-        suite: "radar",
-        number: "Radar #2",
-        tagline: "GPS Speed & Altitude HUD",
-        description: "Aircraft-grade HUD showing real-time heading, climb rate, and accelerometer telemetry.",
-        clientSideTech: "DeviceOrientation + Canvas",
-        liveUrl: "https://tools.mukulmbr.in/?tool=speedometer",
-      },
-      {
-        id: "weather-radar",
-        name: "Doppler Weather Radar Layer",
-        suite: "radar",
-        number: "Radar #3",
-        tagline: "Precipitation & Wind Vectors",
-        description: "High-resolution tile overlays showing live atmospheric precipitation across Indian transit corridors.",
-        clientSideTech: "Vector Tile API + Leaflet",
-        liveUrl: "https://tools.mukulmbr.in/?tool=weather-radar",
-      },
-      {
-        id: "geofence-alert",
-        name: "Proximity Geofence Monitor",
-        suite: "radar",
-        number: "Radar #4",
-        tagline: "Arrival & Departure Triggers",
-        description: "Radial waypoint alerts notifying riders when their transit reaches within 500m of home.",
-        clientSideTech: "Web Workers + LocalStorage",
-        liveUrl: "https://tools.mukulmbr.in/?tool=geofence",
-      },
-    ],
-  },
-  {
-    id: "utility",
-    title: "Media & Privacy Utilities",
-    tag: "100% Local Processing",
-    accent: "from-blue-400 to-cyan-500",
-    iconName: "Shield",
-    engines: [
-      {
-        id: "downloader",
-        name: "Universal Media Downloader",
-        suite: "utility",
-        number: "Utility #19",
-        tagline: "Social Media Stream Extraction",
-        description: "Extract clean audio and video streams with zero tracking and zero server storage.",
-        clientSideTech: "Client-Side Blob Downloader",
-        liveUrl: "https://tools.mukulmbr.in/?tool=downloader",
-        isFlagship: true,
-      },
-      {
-        id: "exif-cleaner",
-        name: "Metadata & Exif Purger",
-        suite: "utility",
-        number: "Utility #10",
-        tagline: "GPS & Device Privacy Sanitizer",
-        description: "Strip camera make, serial number, and GPS location coordinates from photos before uploading.",
-        clientSideTech: "ArrayBuffer Binary Parser",
-        liveUrl: "https://tools.mukulmbr.in/?tool=exif-cleaner",
-      },
-      {
-        id: "webp-converter",
-        name: "Ultra WebP/AVIF Image Optimizer",
-        suite: "utility",
-        number: "Utility #11",
-        tagline: "Lossless 90% Size Reduction",
-        description: "Convert bulky PNGs and JPEGs into next-gen WebP/AVIF assets directly inside the browser.",
-        clientSideTech: "Canvas toBlob API",
-        liveUrl: "https://tools.mukulmbr.in/?tool=webp-converter",
-      },
-      {
-        id: "media-trimmer",
-        name: "Frame-Accurate Video Trimmer",
-        suite: "utility",
-        number: "Utility #12",
-        tagline: "Instant Video Cut & Slice",
-        description: "Trim clips down to milliseconds without re-encoding quality degradation.",
-        clientSideTech: "HTML5 Media Source Extensions",
-        liveUrl: "https://tools.mukulmbr.in/?tool=media-trimmer",
-      },
-    ],
-  },
-];
 
 /* ================== FEATURED PRODUCTS (11 PROJECTS) ================== */
 export const FEATURED_PROJECTS: ProjectItem[] = [
@@ -494,12 +226,12 @@ export const EXPERTISE_DOMAINS: ExpertiseDomain[] = [
     technologies: ["React 19", "Angular", "TypeScript", "Tailwind CSS v4", "Framer Motion", "Vite", "TanStack Router"],
   },
   {
-    id: "audio-dsp",
-    title: "WebAudio & Spatial Systems",
-    iconName: "Radio",
-    headline: "In-Browser Real-Time Signal Processing",
-    blurb: "Building browser-native audio engines: 8D spatial HRTF acoustics, mid-side vocal isolation, and dynamic LUFS leveling.",
-    technologies: ["WebAudio API", "AudioWorklet", "HRTF Convolution", "Canvas 2D/3D", "WebAssembly", "WebCodecs"],
+    id: "mobile-iot",
+    title: "Mobile & Cross-Platform",
+    iconName: "Smartphone",
+    headline: "Offline-First Mobile & Sensor Apps",
+    blurb: "Building responsive cross-platform Flutter apps with hardware sensor streams, offline caching, and realtime sync.",
+    technologies: ["Flutter", "Dart", "Firebase Auth", "Cloud Functions", "Device Sensors", "Leaflet JS"],
   },
   {
     id: "backend-cloud",
@@ -522,18 +254,11 @@ export const EXPERTISE_DOMAINS: ExpertiseDomain[] = [
 /* ================== EVOLUTION TIMELINE ================== */
 export const TIMELINE_MILESTONES: MilestoneItem[] = [
   {
-    period: "2026 — Present",
-    title: "MBR Motion Hub (28 Engines)",
-    subtitle: "Browser-Native Studio & Telemetry",
-    description: "Engineered 28 client-side tools spanning WebAudio DSP, 8D binaural sound, GPS radar, and video safe zones with zero server dependency.",
-    tag: "Milestone",
-  },
-  {
-    period: "2025 — 2026",
-    title: "Emergent & AI Voice Assistant",
-    subtitle: "Generative Architecture & Voice AI",
-    description: "Designed AI product planning platform and streaming speech-to-speech assistant with low-latency conversational turnarounds.",
-    tag: "AI Innovation",
+    period: "2025 — Present",
+    title: "Production Web & AI Systems",
+    subtitle: "Healthcare, Commerce & Voice AI",
+    description: "Engineered full-stack web portals, an AI product blueprinting engine (Emergent), and low-latency speech-to-speech voice assistants.",
+    tag: "AI & Web",
   },
   {
     period: "2024 — 2025",

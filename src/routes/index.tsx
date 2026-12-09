@@ -7,7 +7,6 @@ import { EvolutionTimeline } from "@/components/portfolio/EvolutionTimeline";
 import { ExpertiseMatrix } from "@/components/portfolio/ExpertiseMatrix";
 import { Footer } from "@/components/portfolio/Footer";
 import { HeroSection } from "@/components/portfolio/HeroSection";
-import { MotionHubBento } from "@/components/portfolio/MotionHubBento";
 import { Navbar } from "@/components/portfolio/Navbar";
 import { ProjectsBentoGrid } from "@/components/portfolio/ProjectsBentoGrid";
 
@@ -38,13 +37,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Portfolio of Mukul Bushi Reddy M, building high-performance web engineering applications, 28 browser-native studio engines (MBR Motion Hub), WebAudio DSP, 3D spatial telemetry, and React architectures.",
+          "Portfolio of Mukul Bushi Reddy M, building high-performance full-stack web applications, Flutter mobile apps, real-time transit systems, and applied AI architectures.",
       },
       { property: "og:title", content: `${PROFILE.name} — ${PROFILE.headline}` },
       {
         property: "og:description",
         content:
-          "Portfolio of Mukul Bushi Reddy M, building high-performance web engineering applications, 28 browser-native studio engines (MBR Motion Hub), WebAudio DSP, 3D spatial telemetry, and React architectures.",
+          "Portfolio of Mukul Bushi Reddy M, building high-performance full-stack web applications, Flutter mobile apps, real-time transit systems, and applied AI architectures.",
       },
       { property: "og:url", content: PROFILE.portfolioUrl },
       { property: "og:image", content: OG_IMAGE },
@@ -54,7 +53,7 @@ export const Route = createFileRoute("/")({
       {
         name: "twitter:description",
         content:
-          "Portfolio of Mukul Bushi Reddy M, building high-performance web engineering applications, 28 browser-native studio engines (MBR Motion Hub), WebAudio DSP, 3D spatial telemetry, and React architectures.",
+          "Portfolio of Mukul Bushi Reddy M, building high-performance full-stack web applications, Flutter mobile apps, real-time transit systems, and applied AI architectures.",
       },
       { name: "twitter:image", content: OG_IMAGE },
     ],
@@ -78,13 +77,10 @@ function PortfolioPage() {
 
       {/* Main Content Flow */}
       <main>
-        {/* 1. Kinetic Hero with 3D Telemetry */}
+        {/* 1. Kinetic Hero */}
         <HeroSection />
 
-        {/* 2. Flagship Innovation: MBR Motion Hub (28 Browser Engines) */}
-        <MotionHubBento />
-
-        {/* 3. Featured Case Studies & Projects (11 Projects Bento Grid) */}
+        {/* 2. Featured Case Studies & Projects */}
         <ProjectsBentoGrid />
 
         {/* 4. Core Technical Stack & Live GitHub Stream */}
