@@ -208,12 +208,12 @@ function ReelGameLab() {
     } catch {}
   }, [checkedProps, hydrated]);
 
-  // Close modal on Escape & safely lock/unlock scroll
+  // Never lock document/body scrolling — smooth scroll-to-top when opening a reel page
   useEffect(() => {
-    if (!modalReelId && !shoppingOpen && !spinOpen && !addReelOpen) {
-      document.body.style.overflow = "";
-      document.documentElement.style.overflow = "";
-      return;
+    document.body.style.overflow = "";
+    document.documentElement.style.overflow = "";
+    if (modalReelId) {
+      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
     }
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -224,14 +224,10 @@ function ReelGameLab() {
       }
     };
     window.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    document.documentElement.style.overflow = "hidden";
     return () => {
       window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-      document.documentElement.style.overflow = "";
     };
-  }, [modalReelId, shoppingOpen, spinOpen, addReelOpen]);
+  }, [modalReelId]);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -596,7 +592,546 @@ function ReelGameLab() {
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-10">
+      <main className="relative z-10 mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10">
+        {activeReel ? (
+          /* FULL-PAGE REEL DETAIL VIEW (No popup — native scrolling on mobile & desktop!) */
+          <article className="space-y-6 pb-16">
+            {/* Top Back Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.08] bg-[#0d1222]/85 p-3 sm:p-4">
+              <button
+                type="button"
+                onClick={() => setModalReelId(null)}
+                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2 text-xs font-bold text-white transition hover:bg-white hover:text-slate-950"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                Back to All Reels
+              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => togglePlanned(activeReel.id)}
+                  className={`rounded-full border px-3.5 py-2 text-xs font-bold transition ${
+                    plannedIds.includes(activeReel.id)
+                      ? "border-emerald-400/50 bg-emerald-500/20 text-emerald-200"
+                      : "border-white/15 bg-white/[0.05] text-slate-200 hover:border-emerald-400/40"
+                  }`}
+                >
+                  {plannedIds.includes(activeReel.id) ? "✓ In Shopping List" : "+ Add to Shopping List"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => copyShootSheet(activeReel)}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400"
+                >
+                  <Copy className="h-3.5 w-3.5" />
+                  Copy Sheet
+                </button>
+              </div>
+            </div>
+
+            <div className="grid gap-6 lg:grid-cols-12">
+              {/* Left Column: Poster / IG Embed */}
+              <div className="lg:col-span-4">
+                <div className="mx-auto max-w-[300px] overflow-hidden rounded-2xl border border-white/10 bg-black lg:max-w-none">
+                  {showEmbed ? (
+                    <iframe
+                      src={`https://www.instagram.com/p/${activeReel.code}/embed/`}
+                      className="h-[460px] w-full border-0 bg-white sm:h-[520px]"
+                      allow="encrypted-media"
+                      title={`Instagram embed for ${activeReel.title}`}
+                    />
+                  ) : (
+                    <div className="relative aspect-[9/14] w-full bg-slate-900">
+                      {activeReel.previewImage ? (
+                        <img
+                          src={activeReel.previewImage}
+                          alt={activeReel.title}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full items-center justify-center text-slate-500">
+                          <Film className="h-12 w-12" />
+                        </div>
+                      )}
+                      <span
+                        className={`absolute left-3 top-3 rounded-full border px-2.5 py-0.5 text-[11px] font-bold backdrop-blur-md ${LANG_STYLES[activeReel.language]}`}
+                      >
+                        🌐 {activeReel.language}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="mx-auto mt-3 grid max-w-[300px] grid-cols-2 gap-2 lg:max-w-none">
+                  <button
+                    type="button"
+                    onClick={() => setShowEmbed((v) => !v)}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.05] px-3 py-2.5 text-xs font-semibold text-white transition hover:bg-white/10"
+                  >
+                    {showEmbed ? (
+                      <>
+                        <ImageIcon className="h-3.5 w-3.5" /> Poster
+                      </>
+                    ) : (
+                      <>
+                        <Play className="h-3.5 w-3.5" /> Watch Embed
+                      </>
+                    )}
+                  </button>
+                  <a
+                    href={activeReel.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-400 px-3 py-2.5 text-xs font-bold text-slate-950 transition hover:opacity-90"
+                  >
+                    Open IG
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                </div>
+
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-3">
+                    <p className="flex items-center gap-1 text-[10px] text-slate-400">
+                      <Users className="h-3 w-3" /> Players
+                    </p>
+                    <p className="mt-0.5 text-xs font-semibold text-white">
+                      {activeReel.players}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-3">
+                    <p className="flex items-center gap-1 text-[10px] text-slate-400">
+                      <Clock className="h-3 w-3" /> Length
+                    </p>
+                    <p className="mt-0.5 text-xs font-semibold text-white">
+                      {formatDuration(activeReel.durationSec)}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-3">
+                    <p className="flex items-center gap-1 text-[10px] text-slate-400">
+                      <Heart className="h-3 w-3 text-rose-400" /> Likes
+                    </p>
+                    <p className="mt-0.5 text-xs font-semibold text-white">
+                      {formatLikes(activeReel.likes)}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-3">
+                    <p className="flex items-center gap-1 text-[10px] text-slate-400">
+                      <MessageCircle className="h-3 w-3 text-cyan-400" /> Comments
+                    </p>
+                    <p className="mt-0.5 text-xs font-semibold text-white">
+                      {formatLikes(activeReel.comments)}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Column: Full Details */}
+              <div className="space-y-5 lg:col-span-8">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-full border border-white/15 bg-white/[0.05] px-2.5 py-0.5 text-xs font-bold text-white">
+                      Reel #{activeReel.order}
+                    </span>
+                    <span
+                      className={`rounded-full border bg-gradient-to-r px-2.5 py-0.5 text-xs font-semibold ${CAT_ACCENT[activeReel.category]}`}
+                    >
+                      {activeReel.category}
+                    </span>
+                    <span
+                      className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${LANG_STYLES[activeReel.language]}`}
+                    >
+                      {activeReel.language}
+                    </span>
+                  </div>
+                  <h2 className="mt-3 font-display text-2xl font-bold text-white sm:text-3xl">
+                    {activeReel.title}
+                  </h2>
+                  <p className="mt-1 text-sm text-amber-200/85">
+                    {activeReel.teluguTag} · by{" "}
+                    <span className="font-semibold text-white">{activeReel.creator}</span>
+                  </p>
+                  <p className="mt-3 text-sm leading-relaxed text-slate-300">
+                    {activeReel.summary}
+                  </p>
+                </div>
+
+                {/* Live Game Host Mode */}
+                {activeReel.isGame && <HostModeBar />}
+
+                {/* Things / Props Needed with Stickers */}
+                <section className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4 sm:p-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="font-display text-sm font-bold text-white">
+                      🎒 Things / Props Needed
+                    </h3>
+                    <span className="text-[11px] text-slate-400">Tap to tick off</span>
+                  </div>
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                    {activeReel.propsNeeded.map((prop) => {
+                      const checked = !!checkedProps[`${activeReel.id}::${prop}`];
+                      const sticker = getPropSticker(prop);
+                      return (
+                        <button
+                          type="button"
+                          key={prop}
+                          onClick={() => toggleProp(activeReel.id, prop)}
+                          className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left text-xs transition ${
+                            checked
+                              ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-200 line-through"
+                              : "border-white/10 bg-[#0d1222] text-slate-100 hover:border-amber-400/40"
+                          }`}
+                        >
+                          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/[0.05] text-base">
+                            {sticker}
+                          </span>
+                          <span className="flex-1 leading-snug">{prop}</span>
+                          <CheckCircle2
+                            className={`h-4 w-4 shrink-0 ${
+                              checked ? "text-emerald-400" : "text-slate-600"
+                            }`}
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+
+                {/* Rules & Twist */}
+                <div className="grid gap-4 md:grid-cols-2">
+                  <section className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4">
+                    <h3 className="font-display text-sm font-bold text-white">
+                      🕹️ How to Play
+                    </h3>
+                    <ol className="mt-3 space-y-2 text-xs leading-relaxed text-slate-300">
+                      {activeReel.howToPlay.map((step, i) => (
+                        <li key={i} className="flex gap-2">
+                          <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-cyan-500/20 text-[10px] font-bold text-cyan-200">
+                            {i + 1}
+                          </span>
+                          <span>{step}</span>
+                        </li>
+                      ))}
+                    </ol>
+                    <div className="mt-3 rounded-xl bg-[#0d1222] p-2.5 text-xs">
+                      <span className="font-semibold text-amber-300">🏆 Scoring: </span>
+                      <span className="text-slate-300">{activeReel.scoringRule}</span>
+                    </div>
+                  </section>
+
+                  <div className="space-y-3">
+                    <section className="rounded-2xl border border-amber-400/30 bg-amber-500/10 p-4">
+                      <h3 className="font-display text-sm font-bold text-amber-200">
+                        ✨ Telugu Twist Idea
+                      </h3>
+                      <p className="mt-1.5 text-xs leading-relaxed text-amber-50/90">
+                        {activeReel.twistIdea}
+                      </p>
+                    </section>
+                    <section className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4">
+                      <h3 className="font-display text-sm font-bold text-white">
+                        ✂️ Editing Tips
+                      </h3>
+                      <ul className="mt-2 space-y-1.5 text-xs text-slate-300">
+                        {activeReel.editingTips.map((tip, i) => (
+                          <li key={i} className="flex gap-2">
+                            <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-400" />
+                            <span>{tip}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  </div>
+                </div>
+
+                {/* Editable Q&A / Draft Pool / Budget Auction / Old Ads */}
+                <section className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4 sm:p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="font-display text-sm font-bold text-white">
+                        {activeReel.code === "DhNTbRlphxs"
+                          ? `🏏 Latest T20 & All-Time India Draft Pool (${activeReel.qaBank.length})`
+                          : activeReel.code === "DeT_Y1WvH-P"
+                          ? `🔥 Unreleased Hyped TFI Movies (${activeReel.qaBank.length})`
+                          : activeReel.code === "DhIc82vh78G"
+                          ? `📺 Classic TV Ads + Watch Links (${activeReel.qaBank.length})`
+                          : `❓ Telugu Q&A / Movie Prompts (${activeReel.qaBank.length})`}
+                      </h3>
+                      <p className="text-[11px] text-slate-400">
+                        {activeReel.code === "DhNTbRlphxs"
+                          ? "Tap Side A or Side B to build your Playing XI live!"
+                          : activeReel.code === "DeT_Y1WvH-P"
+                          ? "Budget: 40 pts per side · Max 4 movies each — tap to buy!"
+                          : "Famous Telugu movies & songs — edit or add your own anytime"}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setRevealAll((v) => !v)}
+                        className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-white/10"
+                      >
+                        {revealAll ? (
+                          <>
+                            <EyeOff className="h-3.5 w-3.5" /> Hide
+                          </>
+                        ) : (
+                          <>
+                            <Eye className="h-3.5 w-3.5" /> Reveal All
+                          </>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setNewQaOpen((v) => !v)}
+                        className="inline-flex items-center gap-1 rounded-full bg-cyan-400 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-cyan-300"
+                      >
+                        <Plus className="h-3.5 w-3.5" /> Add
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Live Draft / Budget Status Bar for #05 & #08 */}
+                  {(activeReel.code === "DhNTbRlphxs" ||
+                    activeReel.code === "DeT_Y1WvH-P") && (() => {
+                    const aItems = activeReel.qaBank.filter((q) => draftPick[q.id] === "A");
+                    const bItems = activeReel.qaBank.filter((q) => draftPick[q.id] === "B");
+                    const isBudget = activeReel.code === "DeT_Y1WvH-P";
+                    const spentA = aItems.reduce((s, q) => s + (q.cost ?? 0), 0);
+                    const spentB = bItems.reduce((s, q) => s + (q.cost ?? 0), 0);
+                    return (
+                      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                        <div className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-3 text-xs">
+                          <div className="flex items-center justify-between font-bold text-amber-200">
+                            <span>Side A ({aItems.length}{isBudget ? "/4" : "/11"})</span>
+                            {isBudget && <span>Budget: {40 - spentA} pts</span>}
+                          </div>
+                          <p className="mt-1 text-[11px] text-amber-100/80">
+                            {aItems.length > 0
+                              ? aItems.map((x) => x.question).join(", ")
+                              : "No picks yet"}
+                          </p>
+                        </div>
+                        <div className="rounded-xl border border-cyan-400/30 bg-cyan-500/10 p-3 text-xs">
+                          <div className="flex items-center justify-between font-bold text-cyan-200">
+                            <span>Side B ({bItems.length}{isBudget ? "/4" : "/11"})</span>
+                            {isBudget && <span>Budget: {40 - spentB} pts</span>}
+                          </div>
+                          <p className="mt-1 text-[11px] text-cyan-100/80">
+                            {bItems.length > 0
+                              ? bItems.map((x) => x.question).join(", ")
+                              : "No picks yet"}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {newQaOpen && (
+                    <div className="mt-3 space-y-2 rounded-xl border border-cyan-400/40 bg-[#0d1222] p-3.5">
+                      <input
+                        value={newQa.question}
+                        onChange={(e) => setNewQa({ ...newQa, question: e.target.value })}
+                        placeholder="Question / Movie / Player..."
+                        className="w-full rounded-lg border border-white/15 bg-[#070913] px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
+                      />
+                      <input
+                        value={newQa.answer}
+                        onChange={(e) => setNewQa({ ...newQa, answer: e.target.value })}
+                        placeholder="Answer / Director / Role"
+                        className="w-full rounded-lg border border-white/15 bg-[#070913] px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
+                      />
+                      <input
+                        value={newQa.clue}
+                        onChange={(e) => setNewQa({ ...newQa, clue: e.target.value })}
+                        placeholder="Optional clue"
+                        className="w-full rounded-lg border border-white/15 bg-[#070913] px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
+                      />
+                      <div className="flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setNewQaOpen(false)}
+                          className="rounded-lg border border-white/15 px-3 py-1 text-xs text-slate-400"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => addQa(activeReel.id)}
+                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-500 px-3 py-1 text-xs font-bold text-slate-950"
+                        >
+                          <Check className="h-3.5 w-3.5" /> Save
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="mt-3 space-y-2">
+                    {activeReel.qaBank.length === 0 ? (
+                      <p className="rounded-xl border border-dashed border-white/15 p-4 text-center text-xs text-slate-400">
+                        No items yet. Click Add to create custom Telugu prompts!
+                      </p>
+                    ) : (
+                      activeReel.qaBank.map((qa, idx) => {
+                        const isShown = revealAll || !!revealedIds[qa.id];
+                        const isEditing = editingQaId === qa.id;
+                        return (
+                          <div
+                            key={qa.id}
+                            className="rounded-xl border border-white/[0.08] bg-[#0d1222]/90 p-3.5"
+                          >
+                            {isEditing ? (
+                              <div className="space-y-2">
+                                <input
+                                  value={qaDraft.question}
+                                  onChange={(e) =>
+                                    setQaDraft({ ...qaDraft, question: e.target.value })
+                                  }
+                                  className="w-full rounded-lg border border-white/15 bg-[#070913] px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
+                                />
+                                <input
+                                  value={qaDraft.answer}
+                                  onChange={(e) =>
+                                    setQaDraft({ ...qaDraft, answer: e.target.value })
+                                  }
+                                  className="w-full rounded-lg border border-white/15 bg-[#070913] px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
+                                />
+                                <input
+                                  value={qaDraft.clue}
+                                  onChange={(e) =>
+                                    setQaDraft({ ...qaDraft, clue: e.target.value })
+                                  }
+                                  placeholder="Optional clue"
+                                  className="w-full rounded-lg border border-white/15 bg-[#070913] px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
+                                />
+                                <div className="flex justify-end gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => setEditingQaId(null)}
+                                    className="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-slate-300"
+                                  >
+                                    Cancel
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => saveEditQa(activeReel.id, qa.id)}
+                                    className="rounded-lg bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-slate-950"
+                                  >
+                                    Save
+                                  </button>
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="flex flex-wrap items-start justify-between gap-2">
+                                <div className="min-w-0 flex-1">
+                                  <p className="text-xs font-semibold text-white">
+                                    <span className="mr-1.5 text-amber-300">#{idx + 1}</span>
+                                    {qa.question}
+                                    {qa.group && (
+                                      <span className="ml-2 rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[10px] font-medium text-slate-300">
+                                        {qa.group}
+                                      </span>
+                                    )}
+                                    {typeof qa.cost === "number" && (
+                                      <span className="ml-1.5 rounded-full bg-amber-400/20 px-2 py-0.5 text-[10px] font-bold text-amber-200">
+                                        {qa.cost} pts
+                                      </span>
+                                    )}
+                                  </p>
+                                  {qa.clue && (
+                                    <p className="mt-1 text-[11px] text-slate-400">
+                                      💡 Clue: {qa.clue}
+                                    </p>
+                                  )}
+                                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                                    {isShown ||
+                                    activeReel.code === "DhNTbRlphxs" ||
+                                    activeReel.code === "DeT_Y1WvH-P" ? (
+                                      <span className="inline-block rounded-lg border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-200">
+                                        ✅ {qa.answer}
+                                      </span>
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          setRevealedIds((p) => ({ ...p, [qa.id]: true }))
+                                        }
+                                        className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-slate-300 hover:bg-white/10 hover:text-white"
+                                      >
+                                        <Eye className="h-3 w-3" /> Tap to reveal answer
+                                      </button>
+                                    )}
+                                    {qa.mediaUrl && (
+                                      <a
+                                        href={qa.mediaUrl}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="inline-flex items-center gap-1 rounded-lg border border-rose-400/35 bg-rose-500/15 px-2.5 py-1 text-[11px] font-semibold text-rose-200 hover:bg-rose-500/25"
+                                      >
+                                        <Play className="h-3 w-3 fill-rose-200" />
+                                        {qa.mediaLabel ?? "Watch Preview"}
+                                      </a>
+                                    )}
+                                    {(activeReel.code === "DhNTbRlphxs" ||
+                                      activeReel.code === "DeT_Y1WvH-P") && (
+                                      <>
+                                        <button
+                                          type="button"
+                                          onClick={() => assignDraft(qa.id, "A")}
+                                          className={`rounded-lg border px-2.5 py-1 text-[10px] font-bold transition ${
+                                            draftPick[qa.id] === "A"
+                                              ? "border-amber-400 bg-amber-400 text-slate-950"
+                                              : "border-amber-400/30 text-amber-200 hover:bg-amber-500/20"
+                                          }`}
+                                        >
+                                          {draftPick[qa.id] === "A" ? "✓ Side A" : "+ Side A"}
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => assignDraft(qa.id, "B")}
+                                          className={`rounded-lg border px-2.5 py-1 text-[10px] font-bold transition ${
+                                            draftPick[qa.id] === "B"
+                                              ? "border-cyan-400 bg-cyan-400 text-slate-950"
+                                              : "border-cyan-400/30 text-cyan-200 hover:bg-cyan-500/20"
+                                          }`}
+                                        >
+                                          {draftPick[qa.id] === "B" ? "✓ Side B" : "+ Side B"}
+                                        </button>
+                                      </>
+                                    )}
+                                  </div>
+                                </div>
+
+                                <div className="flex items-center gap-1">
+                                  <button
+                                    type="button"
+                                    onClick={() => startEditQa(qa)}
+                                    aria-label="Edit item"
+                                    className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white"
+                                  >
+                                    <Edit3 className="h-3.5 w-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => deleteQa(activeReel.id, qa.id)}
+                                    aria-label="Delete item"
+                                    className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-500/20 hover:text-rose-300"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                </section>
+              </div>
+            </div>
+          </article>
+        ) : (
+        <>
         {/* Hero Banner */}
         <section className="rounded-3xl border border-white/[0.08] bg-gradient-to-br from-white/[0.06] via-white/[0.02] to-transparent p-6 backdrop-blur-xl sm:p-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
@@ -1033,581 +1568,9 @@ function ReelGameLab() {
             </div>
           </section>
         )}
-      </main>
-
-      {/* Spotlight Reel Inspector Modal — Full-screen smooth sheet on mobile */}
-      <AnimatePresence>
-        {activeReel && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setModalReelId(null)}
-            className="fixed inset-0 z-50 flex items-end justify-center bg-black/85 backdrop-blur-md sm:items-center sm:p-6"
-          >
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 24 }}
-              transition={{ duration: 0.2 }}
-              onClick={(e) => e.stopPropagation()}
-              className="flex h-[100dvh] w-full max-w-6xl flex-col overflow-hidden bg-[#0a0f1e] shadow-2xl sm:h-auto sm:max-h-[92vh] sm:rounded-3xl sm:border sm:border-white/[0.12]"
-            >
-              {/* Fixed Mobile-Friendly Top Bar (Never gets lost while scrolling!) */}
-              <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-[#0a0f1e]/95 px-4 py-3 backdrop-blur-md sm:px-6">
-                <div className="flex min-w-0 items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setModalReelId(null)}
-                    aria-label="Back to gallery"
-                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-white transition hover:bg-white hover:text-slate-950"
-                  >
-                    <ArrowLeft className="h-4 w-4" />
-                  </button>
-                  <div className="min-w-0">
-                    <p className="truncate font-display text-sm font-bold text-white">
-                      #{activeReel.order} {activeReel.title}
-                    </p>
-                    <p className="truncate text-[11px] text-amber-200/80">
-                      {activeReel.language} · {activeReel.category}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setModalReelId(null)}
-                  aria-label="Close reel guide"
-                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/15 bg-white/[0.06] text-white transition hover:bg-white hover:text-slate-950"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-
-              {/* Dedicated Smooth Scroll Body */}
-              <div className="flex-1 overflow-y-auto overscroll-contain touch-pan-y [-webkit-overflow-scrolling:touch]">
-                <div className="grid gap-6 p-4 pb-16 sm:p-7 sm:pb-8 lg:grid-cols-12">
-                {/* Left Column: Real Preview + Toggleable IG Embed */}
-                <div className="lg:col-span-4">
-                  <div className="overflow-hidden rounded-2xl border border-white/10 bg-black">
-                    {showEmbed ? (
-                      <iframe
-                        src={`https://www.instagram.com/p/${activeReel.code}/embed/`}
-                        className="h-[520px] w-full border-0 bg-white"
-                        allow="encrypted-media"
-                        title={`Instagram embed for ${activeReel.title}`}
-                      />
-                    ) : (
-                      <div className="relative aspect-[9/15] w-full bg-slate-900">
-                        {activeReel.previewImage ? (
-                          <img
-                            src={activeReel.previewImage}
-                            alt={activeReel.title}
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          <div className="flex h-full items-center justify-center text-slate-500">
-                            <Film className="h-12 w-12" />
-                          </div>
-                        )}
-                        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/80 to-transparent" />
-                        <span
-                          className={`absolute left-3 top-3 rounded-full border px-2.5 py-0.5 text-[11px] font-bold backdrop-blur-md ${LANG_STYLES[activeReel.language]}`}
-                        >
-                          🌐 {activeReel.language}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Preview Controls */}
-                  <div className="mt-3 grid grid-cols-2 gap-2">
-                    <button
-                      onClick={() => setShowEmbed((v) => !v)}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.05] px-3 py-2.5 text-xs font-semibold text-white transition hover:bg-white/10"
-                    >
-                      {showEmbed ? (
-                        <>
-                          <ImageIcon className="h-3.5 w-3.5" /> Poster
-                        </>
-                      ) : (
-                        <>
-                          <Play className="h-3.5 w-3.5" /> Watch Embed
-                        </>
-                      )}
-                    </button>
-                    <a
-                      href={activeReel.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-400 px-3 py-2.5 text-xs font-bold text-slate-950 transition hover:opacity-90"
-                    >
-                      Open IG
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
-                  </div>
-
-                  {/* Quick Stats Grid */}
-                  <div className="mt-3 grid grid-cols-2 gap-2">
-                    <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-3">
-                      <p className="flex items-center gap-1 text-[10px] text-slate-400">
-                        <Users className="h-3 w-3" /> Players
-                      </p>
-                      <p className="mt-0.5 text-xs font-semibold text-white">
-                        {activeReel.players}
-                      </p>
-                    </div>
-                    <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-3">
-                      <p className="flex items-center gap-1 text-[10px] text-slate-400">
-                        <Clock className="h-3 w-3" /> Length
-                      </p>
-                      <p className="mt-0.5 text-xs font-semibold text-white">
-                        {formatDuration(activeReel.durationSec)}
-                      </p>
-                    </div>
-                    <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-3">
-                      <p className="flex items-center gap-1 text-[10px] text-slate-400">
-                        <Heart className="h-3 w-3 text-rose-400" /> Likes
-                      </p>
-                      <p className="mt-0.5 text-xs font-semibold text-white">
-                        {formatLikes(activeReel.likes)}
-                      </p>
-                    </div>
-                    <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-3">
-                      <p className="flex items-center gap-1 text-[10px] text-slate-400">
-                        <MessageCircle className="h-3 w-3 text-cyan-400" /> Comments
-                      </p>
-                      <p className="mt-0.5 text-xs font-semibold text-white">
-                        {formatLikes(activeReel.comments)}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Right Column: Full Guide + Stickers + Editable Q&A */}
-                <div className="space-y-5 lg:col-span-8">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full border border-white/15 bg-white/[0.05] px-2.5 py-0.5 text-xs font-bold text-white">
-                        Reel #{activeReel.order}
-                      </span>
-                      <span
-                        className={`rounded-full border bg-gradient-to-r px-2.5 py-0.5 text-xs font-semibold ${CAT_ACCENT[activeReel.category]}`}
-                      >
-                        {activeReel.category}
-                      </span>
-                      <span
-                        className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${LANG_STYLES[activeReel.language]}`}
-                      >
-                        {activeReel.language}
-                      </span>
-                    </div>
-                    <h2 className="mt-3 font-display text-2xl font-bold text-white sm:text-3xl">
-                      {activeReel.title}
-                    </h2>
-                    <p className="mt-1 text-sm text-amber-200/85">
-                      {activeReel.teluguTag} · by{" "}
-                      <span className="font-semibold text-white">{activeReel.creator}</span>
-                    </p>
-                    <p className="mt-3 text-sm leading-relaxed text-slate-300">
-                      {activeReel.summary}
-                    </p>
-                    <div className="mt-4">
-                      <button
-                        onClick={() => copyShootSheet(activeReel)}
-                        className="inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-4 py-2 text-xs font-bold text-emerald-200 transition hover:bg-emerald-500/25"
-                      >
-                        <Copy className="h-3.5 w-3.5" />
-                        Copy Shoot Sheet for WhatsApp
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Live Game Host Mode (Timer + Buzzer + Scoreboard) */}
-                  {activeReel.isGame && <HostModeBar />}
-
-                  {/* Things / Props Needed with Stickers */}
-                  <section className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4 sm:p-5">
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="font-display text-sm font-bold text-white">
-                        🎒 Things / Props Needed
-                      </h3>
-                      <span className="text-[11px] text-slate-400">Tap to tick off</span>
-                    </div>
-                    <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                      {activeReel.propsNeeded.map((prop) => {
-                        const checked = !!checkedProps[`${activeReel.id}::${prop}`];
-                        const sticker = getPropSticker(prop);
-                        return (
-                          <button
-                            key={prop}
-                            onClick={() => toggleProp(activeReel.id, prop)}
-                            className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left text-xs transition ${
-                              checked
-                                ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-200 line-through"
-                                : "border-white/10 bg-[#0d1222] text-slate-100 hover:border-amber-400/40"
-                            }`}
-                          >
-                            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/[0.05] text-base">
-                              {sticker}
-                            </span>
-                            <span className="flex-1 leading-snug">{prop}</span>
-                            <CheckCircle2
-                              className={`h-4 w-4 shrink-0 ${
-                                checked ? "text-emerald-400" : "text-slate-600"
-                              }`}
-                            />
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </section>
-
-                  {/* Rules & Twist */}
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <section className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4">
-                      <h3 className="font-display text-sm font-bold text-white">
-                        🕹️ How to Play
-                      </h3>
-                      <ol className="mt-3 space-y-2 text-xs leading-relaxed text-slate-300">
-                        {activeReel.howToPlay.map((step, i) => (
-                          <li key={i} className="flex gap-2">
-                            <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-cyan-500/20 text-[10px] font-bold text-cyan-200">
-                              {i + 1}
-                            </span>
-                            <span>{step}</span>
-                          </li>
-                        ))}
-                      </ol>
-                      <div className="mt-3 rounded-xl bg-[#0d1222] p-2.5 text-xs">
-                        <span className="font-semibold text-amber-300">🏆 Scoring: </span>
-                        <span className="text-slate-300">{activeReel.scoringRule}</span>
-                      </div>
-                    </section>
-
-                    <div className="space-y-3">
-                      <section className="rounded-2xl border border-amber-400/30 bg-amber-500/10 p-4">
-                        <h3 className="font-display text-sm font-bold text-amber-200">
-                          ✨ Telugu Twist Idea
-                        </h3>
-                        <p className="mt-1.5 text-xs leading-relaxed text-amber-50/90">
-                          {activeReel.twistIdea}
-                        </p>
-                      </section>
-                      <section className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4">
-                        <h3 className="font-display text-sm font-bold text-white">
-                          ✂️ Editing Tips
-                        </h3>
-                        <ul className="mt-2 space-y-1.5 text-xs text-slate-300">
-                          {activeReel.editingTips.map((tip, i) => (
-                            <li key={i} className="flex gap-2">
-                              <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-400" />
-                              <span>{tip}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </section>
-                    </div>
-                  </div>
-
-                  {/* Editable Telugu Q&A Bank / Draft Pool / Budget Auction / Old Ads */}
-                  <section className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4 sm:p-5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <h3 className="font-display text-sm font-bold text-white">
-                          {activeReel.code === "DhNTbRlphxs"
-                            ? `🏏 Latest T20 & All-Time India Draft Pool (${activeReel.qaBank.length})`
-                            : activeReel.code === "DeT_Y1WvH-P"
-                            ? `🔥 Unreleased Hyped TFI Movies (${activeReel.qaBank.length})`
-                            : activeReel.code === "DhIc82vh78G"
-                            ? `📺 Classic TV Ads + Watch Links (${activeReel.qaBank.length})`
-                            : `❓ Telugu Q&A / Movie Prompts (${activeReel.qaBank.length})`}
-                        </h3>
-                        <p className="text-[11px] text-slate-400">
-                          {activeReel.code === "DhNTbRlphxs"
-                            ? "Tap Team A or Team B to build your Playing XI live!"
-                            : activeReel.code === "DeT_Y1WvH-P"
-                            ? "Budget: 40 pts per side · Max 4 movies each — tap to buy!"
-                            : "Famous Telugu movies & songs — edit or add your own anytime"}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setRevealAll((v) => !v)}
-                          className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-white/10"
-                        >
-                          {revealAll ? (
-                            <>
-                              <EyeOff className="h-3.5 w-3.5" /> Hide
-                            </>
-                          ) : (
-                            <>
-                              <Eye className="h-3.5 w-3.5" /> Reveal All
-                            </>
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setNewQaOpen((v) => !v)}
-                          className="inline-flex items-center gap-1 rounded-full bg-cyan-400 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-cyan-300"
-                        >
-                          <Plus className="h-3.5 w-3.5" /> Add
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Live Draft / Budget Status Bar for #05 & #08 */}
-                    {(activeReel.code === "DhNTbRlphxs" ||
-                      activeReel.code === "DeT_Y1WvH-P") && (() => {
-                      const aItems = activeReel.qaBank.filter(
-                        (q) => draftPick[q.id] === "A"
-                      );
-                      const bItems = activeReel.qaBank.filter(
-                        (q) => draftPick[q.id] === "B"
-                      );
-                      const isBudget = activeReel.code === "DeT_Y1WvH-P";
-                      const spentA = aItems.reduce((s, q) => s + (q.cost ?? 0), 0);
-                      const spentB = bItems.reduce((s, q) => s + (q.cost ?? 0), 0);
-                      return (
-                        <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                          <div className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-3 text-xs">
-                            <div className="flex items-center justify-between font-bold text-amber-200">
-                              <span>Side A ({aItems.length}{isBudget ? "/4" : "/11"})</span>
-                              {isBudget && <span>Budget: {40 - spentA} pts</span>}
-                            </div>
-                            <p className="mt-1 text-[11px] text-amber-100/80">
-                              {aItems.length > 0
-                                ? aItems.map((x) => x.question).join(", ")
-                                : "No picks yet"}
-                            </p>
-                          </div>
-                          <div className="rounded-xl border border-cyan-400/30 bg-cyan-500/10 p-3 text-xs">
-                            <div className="flex items-center justify-between font-bold text-cyan-200">
-                              <span>Side B ({bItems.length}{isBudget ? "/4" : "/11"})</span>
-                              {isBudget && <span>Budget: {40 - spentB} pts</span>}
-                            </div>
-                            <p className="mt-1 text-[11px] text-cyan-100/80">
-                              {bItems.length > 0
-                                ? bItems.map((x) => x.question).join(", ")
-                                : "No picks yet"}
-                            </p>
-                          </div>
-                        </div>
-                      );
-                    })()}
-
-                    {newQaOpen && (
-                      <div className="mt-3 space-y-2 rounded-xl border border-cyan-400/40 bg-[#0d1222] p-3.5">
-                        <input
-                          value={newQa.question}
-                          onChange={(e) => setNewQa({ ...newQa, question: e.target.value })}
-                          placeholder="Question / Movie clue / Missing lyric..."
-                          className="w-full rounded-lg border border-white/15 bg-[#070913] px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
-                        />
-                        <input
-                          value={newQa.answer}
-                          onChange={(e) => setNewQa({ ...newQa, answer: e.target.value })}
-                          placeholder="Answer (e.g., Baahubali 2, Athadu, Magadheera)"
-                          className="w-full rounded-lg border border-white/15 bg-[#070913] px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
-                        />
-                        <input
-                          value={newQa.clue}
-                          onChange={(e) => setNewQa({ ...newQa, clue: e.target.value })}
-                          placeholder="Optional hint / clue"
-                          className="w-full rounded-lg border border-white/15 bg-[#070913] px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
-                        />
-                        <div className="flex justify-end gap-2">
-                          <button
-                            onClick={() => setNewQaOpen(false)}
-                            className="rounded-lg border border-white/15 px-3 py-1 text-xs text-slate-400"
-                          >
-                            Cancel
-                          </button>
-                          <button
-                            onClick={() => addQa(activeReel.id)}
-                            className="inline-flex items-center gap-1 rounded-lg bg-emerald-500 px-3 py-1 text-xs font-bold text-slate-950"
-                          >
-                            <Check className="h-3.5 w-3.5" /> Save
-                          </button>
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="mt-3 space-y-2">
-                      {activeReel.qaBank.length === 0 ? (
-                        <p className="rounded-xl border border-dashed border-white/15 p-4 text-center text-xs text-slate-400">
-                          No Q&amp;As yet. Click Add Q&amp;A to create custom Telugu prompts!
-                        </p>
-                      ) : (
-                        activeReel.qaBank.map((qa, idx) => {
-                          const isShown = revealAll || !!revealedIds[qa.id];
-                          const isEditing = editingQaId === qa.id;
-                          return (
-                            <div
-                              key={qa.id}
-                              className="rounded-xl border border-white/[0.08] bg-[#0d1222]/90 p-3.5"
-                            >
-                              {isEditing ? (
-                                <div className="space-y-2">
-                                  <input
-                                    value={qaDraft.question}
-                                    onChange={(e) =>
-                                      setQaDraft({ ...qaDraft, question: e.target.value })
-                                    }
-                                    className="w-full rounded-lg border border-white/15 bg-[#070913] px-3 py-1.5 text-xs text-white outline-none focus:border-cyan-400"
-                                  />
-                                  <input
-                                    value={qaDraft.answer}
-                                    onChange={(e) =>
-                                      setQaDraft({ ...qaDraft, answer: e.target.value })
-                                    }
-                                    className="w-full rounded-lg border border-white/15 bg-[#070913] px-3 py-1.5 text-xs text-white outline-none focus:border-cyan-400"
-                                  />
-                                  <input
-                                    value={qaDraft.clue}
-                                    onChange={(e) =>
-                                      setQaDraft({ ...qaDraft, clue: e.target.value })
-                                    }
-                                    placeholder="Optional clue"
-                                    className="w-full rounded-lg border border-white/15 bg-[#070913] px-3 py-1.5 text-xs text-white outline-none focus:border-cyan-400"
-                                  />
-                                  <div className="flex justify-end gap-2">
-                                    <button
-                                      onClick={() => setEditingQaId(null)}
-                                      className="rounded-lg border border-white/15 px-2.5 py-1 text-xs text-slate-400"
-                                    >
-                                      Cancel
-                                    </button>
-                                    <button
-                                      onClick={() => saveEditQa(activeReel.id, qa.id)}
-                                      className="rounded-lg bg-emerald-500 px-3 py-1 text-xs font-bold text-slate-950"
-                                    >
-                                      Save
-                                    </button>
-                                  </div>
-                                </div>
-                              ) : (
-                                <div className="flex flex-wrap items-start justify-between gap-2">
-                                  <div className="min-w-0 flex-1">
-                                    <p className="text-xs font-semibold text-white">
-                                      <span className="mr-1.5 text-amber-300">#{idx + 1}</span>
-                                      {qa.question}
-                                      {qa.group && (
-                                        <span className="ml-2 rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[10px] font-medium text-slate-300">
-                                          {qa.group}
-                                        </span>
-                                      )}
-                                      {typeof qa.cost === "number" && (
-                                        <span className="ml-1.5 rounded-full bg-amber-400/20 px-2 py-0.5 text-[10px] font-bold text-amber-200">
-                                          {qa.cost} pts
-                                        </span>
-                                      )}
-                                    </p>
-                                    {qa.clue && (
-                                      <p className="mt-1 text-[11px] text-slate-400">
-                                        💡 Clue: {qa.clue}
-                                      </p>
-                                    )}
-                                    <div className="mt-2 flex flex-wrap items-center gap-2">
-                                      {isShown ||
-                                      activeReel.code === "DhNTbRlphxs" ||
-                                      activeReel.code === "DeT_Y1WvH-P" ? (
-                                        <span className="inline-block rounded-lg border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-200">
-                                          ✅ {qa.answer}
-                                        </span>
-                                      ) : (
-                                        <button
-                                          type="button"
-                                          onClick={() =>
-                                            setRevealedIds((p) => ({ ...p, [qa.id]: true }))
-                                          }
-                                          className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-slate-300 hover:bg-white/10 hover:text-white"
-                                        >
-                                          <Eye className="h-3 w-3" /> Tap to reveal answer
-                                        </button>
-                                      )}
-                                      {qa.mediaUrl && (
-                                        <a
-                                          href={qa.mediaUrl}
-                                          target="_blank"
-                                          rel="noreferrer"
-                                          className="inline-flex items-center gap-1 rounded-lg border border-rose-400/35 bg-rose-500/15 px-2.5 py-1 text-[11px] font-semibold text-rose-200 hover:bg-rose-500/25"
-                                        >
-                                          <Play className="h-3 w-3 fill-rose-200" />
-                                          {qa.mediaLabel ?? "Watch Preview"}
-                                        </a>
-                                      )}
-                                      {(activeReel.code === "DhNTbRlphxs" ||
-                                        activeReel.code === "DeT_Y1WvH-P") && (
-                                        <>
-                                          <button
-                                            type="button"
-                                            onClick={() => assignDraft(qa.id, "A")}
-                                            className={`rounded-lg border px-2 py-1 text-[10px] font-bold transition ${
-                                              draftPick[qa.id] === "A"
-                                                ? "border-amber-400 bg-amber-400 text-slate-950"
-                                                : "border-amber-400/30 text-amber-200 hover:bg-amber-500/20"
-                                            }`}
-                                          >
-                                            {draftPick[qa.id] === "A" ? "✓ Side A" : "+ Side A"}
-                                          </button>
-                                          <button
-                                            type="button"
-                                            onClick={() => assignDraft(qa.id, "B")}
-                                            className={`rounded-lg border px-2 py-1 text-[10px] font-bold transition ${
-                                              draftPick[qa.id] === "B"
-                                                ? "border-cyan-400 bg-cyan-400 text-slate-950"
-                                                : "border-cyan-400/30 text-cyan-200 hover:bg-cyan-500/20"
-                                            }`}
-                                          >
-                                            {draftPick[qa.id] === "B" ? "✓ Side B" : "+ Side B"}
-                                          </button>
-                                        </>
-                                      )}
-                                    </div>
-                                  </div>
-
-                                  <div className="flex items-center gap-1">
-                                    <button
-                                      type="button"
-                                      onClick={(e) => {
-                                        e.preventDefault();
-                                        e.stopPropagation();
-                                        startEditQa(qa);
-                                      }}
-                                      aria-label="Edit item"
-                                      className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white"
-                                    >
-                                      <Edit3 className="h-3.5 w-3.5" />
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={(e) => {
-                                        e.preventDefault();
-                                        e.stopPropagation();
-                                        deleteQa(activeReel.id, qa.id);
-                                      }}
-                                      aria-label="Delete item"
-                                      className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-500/20 hover:text-rose-300"
-                                    >
-                                      <Trash2 className="h-3.5 w-3.5" />
-                                    </button>
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })
-                      )}
-                    </div>
-                  </section>
-                </div>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
+        </>
         )}
-      </AnimatePresence>
+      </main>
 
       {/* Add Reel Modal */}
       <AnimatePresence>
