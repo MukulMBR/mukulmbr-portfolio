@@ -1,5 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
@@ -43,10 +42,10 @@ import {
   type ReelLanguage,
 } from "../data/reelGames";
 
-const STORAGE_REELS_KEY = "mukul_reel_games_v3";
-const STORAGE_PROPS_KEY = "mukul_reel_props_checked_v3";
-const STORAGE_BATCH_KEY = "mukul_reel_batch_template_v3";
-const STORAGE_PLANNED_KEY = "mukul_reel_planned_ids_v3";
+const STORAGE_REELS_KEY = "mukul_reel_games_v4";
+const STORAGE_PROPS_KEY = "mukul_reel_props_checked_v4";
+const STORAGE_BATCH_KEY = "mukul_reel_batch_template_v4";
+const STORAGE_PLANNED_KEY = "mukul_reel_planned_ids_v4";
 const SITE_URL = "https://mukulmbr.in";
 
 export const Route = createFileRoute("/reels")({
@@ -59,11 +58,6 @@ export const Route = createFileRoute("/reels")({
           "Visual vault of 15 Instagram game & batch reels with poster previews, language tags, prop stickers, editable Telugu movie Q&A banks, and a batch video template.",
       },
       { property: "og:title", content: "Telugu Reel Game Lab — Mukul" },
-      {
-        property: "og:description",
-        content:
-          "Interactive reel game planner with previews, Telugu Q&A banks, stickered props, and batch video template.",
-      },
       { property: "og:url", content: `${SITE_URL}/reels` },
     ],
     links: [{ rel: "canonical", href: `${SITE_URL}/reels` }],
@@ -80,13 +74,13 @@ const LANG_STYLES: Record<ReelLanguage, string> = {
 };
 
 const CAT_ACCENT: Record<ReelCategory, string> = {
-  "TFI Movie Quiz": "from-amber-500/25 to-rose-500/20 text-amber-200 border-amber-400/30",
-  "Telugu Music": "from-fuchsia-500/25 to-pink-500/20 text-pink-200 border-pink-400/30",
-  "Physical / Dance": "from-cyan-500/25 to-blue-500/20 text-cyan-200 border-cyan-400/30",
-  "Sports / Draft": "from-emerald-500/25 to-teal-500/20 text-emerald-200 border-emerald-400/30",
-  Nostalgia: "from-orange-500/25 to-amber-500/20 text-orange-200 border-orange-400/30",
-  "Batch Template": "from-violet-500/25 to-indigo-500/20 text-violet-200 border-violet-400/30",
-  "Editing Ref": "from-slate-500/25 to-zinc-500/20 text-slate-200 border-slate-400/30",
+  "TFI Movie Quiz": "bg-amber-500/20 text-amber-200 border-amber-400/35",
+  "Telugu Music": "bg-pink-500/20 text-pink-200 border-pink-400/35",
+  "Physical / Dance": "bg-cyan-500/20 text-cyan-200 border-cyan-400/35",
+  "Sports / Draft": "bg-emerald-500/20 text-emerald-200 border-emerald-400/35",
+  Nostalgia: "bg-orange-500/20 text-orange-200 border-orange-400/35",
+  "Batch Template": "bg-violet-500/20 text-violet-200 border-violet-400/35",
+  "Editing Ref": "bg-slate-500/20 text-slate-200 border-slate-400/35",
 };
 
 function formatLikes(n: number) {
@@ -116,6 +110,7 @@ function ReelGameLab() {
   const [reels, setReels] = useState<ReelGame[]>(INITIAL_REEL_GAMES);
   const [batchScenes, setBatchScenes] = useState<BatchScene[]>(INITIAL_BATCH_TEMPLATE);
   const [checkedProps, setCheckedProps] = useState<Record<string, boolean>>({});
+  const [plannedIds, setPlannedIds] = useState<string[]>([]);
   const [hydrated, setHydrated] = useState(false);
 
   const [activeTab, setActiveTab] = useState<"library" | "batch">("library");
@@ -123,20 +118,16 @@ function ReelGameLab() {
   const [language, setLanguage] = useState<"All" | ReelLanguage>("All");
   const [zeroPropsOnly, setZeroPropsOnly] = useState(false);
   const [query, setQuery] = useState("");
-  const [modalReelId, setModalReelId] = useState<string | null>(null);
+  const [selectedReelId, setSelectedReelId] = useState<string | null>(null);
   const [showEmbed, setShowEmbed] = useState(false);
 
-  // Batch planner: planned games + shopping list + random spinner
-  const [plannedIds, setPlannedIds] = useState<string[]>([]);
   const [shoppingOpen, setShoppingOpen] = useState(false);
   const [spinOpen, setSpinOpen] = useState(false);
   const [spinning, setSpinning] = useState(false);
   const [spinPick, setSpinPick] = useState<ReelGame | null>(null);
+  const [addReelOpen, setAddReelOpen] = useState(false);
 
-  // Interactive Draft / Budget assignments (Reel #05 & #08)
   const [draftPick, setDraftPick] = useState<Record<string, "A" | "B">>({});
-
-  // Live host Q&A controls
   const [revealAll, setRevealAll] = useState(false);
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
   const [editingQaId, setEditingQaId] = useState<string | null>(null);
@@ -144,8 +135,9 @@ function ReelGameLab() {
   const [newQaOpen, setNewQaOpen] = useState(false);
   const [newQa, setNewQa] = useState({ question: "", answer: "", clue: "" });
 
-  // Add reel modal
-  const [addReelOpen, setAddReelOpen] = useState(false);
+  const [editingSceneId, setEditingSceneId] = useState<string | null>(null);
+  const [sceneDraft, setSceneDraft] = useState<BatchScene | null>(null);
+
   const [newReelForm, setNewReelForm] = useState<{
     title: string;
     url: string;
@@ -166,10 +158,6 @@ function ReelGameLab() {
     summary: "",
   });
 
-  // Batch edit
-  const [editingSceneId, setEditingSceneId] = useState<string | null>(null);
-  const [sceneDraft, setSceneDraft] = useState<BatchScene | null>(null);
-
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
@@ -178,60 +166,31 @@ function ReelGameLab() {
     setCheckedProps(loadFromStorage(STORAGE_PROPS_KEY, {}));
     setPlannedIds(loadFromStorage(STORAGE_PLANNED_KEY, []));
     setHydrated(true);
+    document.body.style.overflow = "";
+    document.documentElement.style.overflow = "";
   }, []);
 
   useEffect(() => {
     if (!hydrated) return;
     try {
-      window.localStorage.setItem(STORAGE_PLANNED_KEY, JSON.stringify(plannedIds));
-    } catch {}
-  }, [plannedIds, hydrated]);
-
-  useEffect(() => {
-    if (!hydrated) return;
-    try {
       window.localStorage.setItem(STORAGE_REELS_KEY, JSON.stringify(reels));
-    } catch {}
-  }, [reels, hydrated]);
-
-  useEffect(() => {
-    if (!hydrated) return;
-    try {
       window.localStorage.setItem(STORAGE_BATCH_KEY, JSON.stringify(batchScenes));
-    } catch {}
-  }, [batchScenes, hydrated]);
-
-  useEffect(() => {
-    if (!hydrated) return;
-    try {
       window.localStorage.setItem(STORAGE_PROPS_KEY, JSON.stringify(checkedProps));
-    } catch {}
-  }, [checkedProps, hydrated]);
-
-  // Never lock document/body scrolling — smooth scroll-to-top when opening a reel page
-  useEffect(() => {
-    document.body.style.overflow = "";
-    document.documentElement.style.overflow = "";
-    if (modalReelId) {
-      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+      window.localStorage.setItem(STORAGE_PLANNED_KEY, JSON.stringify(plannedIds));
+    } catch {
+      // ignore storage quota errors
     }
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setModalReelId(null);
-        setShoppingOpen(false);
-        setSpinOpen(false);
-        setAddReelOpen(false);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [modalReelId]);
+  }, [reels, batchScenes, checkedProps, plannedIds, hydrated]);
+
+  useEffect(() => {
+    if (selectedReelId) {
+      window.scrollTo(0, 0);
+    }
+  }, [selectedReelId]);
 
   const showToast = (msg: string) => {
     setToast(msg);
-    window.setTimeout(() => setToast((prev) => (prev === msg ? null : prev)), 2400);
+    window.setTimeout(() => setToast((prev) => (prev === msg ? null : prev)), 2200);
   };
 
   const filteredReels = useMemo(() => {
@@ -242,9 +201,7 @@ function ReelGameLab() {
       if (
         zeroPropsOnly &&
         !r.propsNeeded.some(
-          (p) =>
-            p.toLowerCase().includes("zero") ||
-            p.toLowerCase().includes("none")
+          (p) => p.toLowerCase().includes("zero") || p.toLowerCase().includes("none")
         )
       ) {
         return false;
@@ -267,6 +224,11 @@ function ReelGameLab() {
     });
   }, [reels, category, language, zeroPropsOnly, query]);
 
+  const activeReel = useMemo(
+    () => (selectedReelId ? reels.find((r) => r.id === selectedReelId) ?? null : null),
+    [reels, selectedReelId]
+  );
+
   const masterShoppingList = useMemo(() => {
     const selected = reels.filter((r) => plannedIds.includes(r.id));
     const map = new Map<string, { prop: string; sticker: string; count: number }>();
@@ -276,37 +238,39 @@ function ReelGameLab() {
         if (lower.includes("zero") || lower.includes("none")) return;
         const key = lower.trim();
         const existing = map.get(key);
-        if (existing) {
-          existing.count += 1;
-        } else {
-          map.set(key, { prop: p, sticker: getPropSticker(p), count: 1 });
-        }
+        if (existing) existing.count += 1;
+        else map.set(key, { prop: p, sticker: getPropSticker(p), count: 1 });
       });
     });
     return Array.from(map.values());
   }, [reels, plannedIds]);
 
+  const totalQaCount = useMemo(
+    () => reels.reduce((acc, r) => acc + r.qaBank.length, 0),
+    [reels]
+  );
+  const playableCount = useMemo(() => reels.filter((r) => r.isGame).length, [reels]);
+
+  const openReelPage = (id: string) => {
+    setSelectedReelId(id);
+    setShowEmbed(false);
+    setEditingQaId(null);
+    setNewQaOpen(false);
+    setRevealAll(false);
+    setShoppingOpen(false);
+    setSpinOpen(false);
+    setAddReelOpen(false);
+  };
+
+  const toggleProp = (reelId: string, prop: string) => {
+    const key = `${reelId}::${prop}`;
+    setCheckedProps((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
   const togglePlanned = (id: string) => {
     setPlannedIds((prev) =>
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
     );
-  };
-
-  const runSpinner = () => {
-    const pool = filteredReels.filter((r) => r.isGame);
-    const list = pool.length > 0 ? pool : reels;
-    setSpinOpen(true);
-    setSpinning(true);
-    let ticks = 0;
-    const interval = window.setInterval(() => {
-      const rand = list[Math.floor(Math.random() * list.length)];
-      setSpinPick(rand);
-      ticks += 1;
-      if (ticks >= 14) {
-        window.clearInterval(interval);
-        setSpinning(false);
-      }
-    }, 90);
   };
 
   const assignDraft = (qaId: string, side: "A" | "B") => {
@@ -318,28 +282,22 @@ function ReelGameLab() {
     });
   };
 
-  const activeReel = useMemo(
-    () => reels.find((r) => r.id === modalReelId) ?? null,
-    [reels, modalReelId]
-  );
-
-  const openReelModal = (id: string) => {
-    setModalReelId(id);
-    setShowEmbed(false);
-    setEditingQaId(null);
-    setNewQaOpen(false);
-    setRevealAll(false);
-  };
-
-  const totalQaCount = useMemo(
-    () => reels.reduce((acc, r) => acc + r.qaBank.length, 0),
-    [reels]
-  );
-  const playableCount = useMemo(() => reels.filter((r) => r.isGame).length, [reels]);
-
-  const toggleProp = (reelId: string, prop: string) => {
-    const key = `${reelId}::${prop}`;
-    setCheckedProps((prev) => ({ ...prev, [key]: !prev[key] }));
+  const runSpinner = () => {
+    const pool = filteredReels.filter((r) => r.isGame);
+    const list = pool.length > 0 ? pool : reels;
+    setSpinOpen(true);
+    setShoppingOpen(false);
+    setAddReelOpen(false);
+    setSpinning(true);
+    let ticks = 0;
+    const interval = window.setInterval(() => {
+      setSpinPick(list[Math.floor(Math.random() * list.length)]);
+      ticks += 1;
+      if (ticks >= 12) {
+        window.clearInterval(interval);
+        setSpinning(false);
+      }
+    }, 85);
   };
 
   const startEditQa = (qa: QAItem) => {
@@ -369,7 +327,7 @@ function ReelGameLab() {
       )
     );
     setEditingQaId(null);
-    showToast("Q&A updated & saved!");
+    showToast("Saved!");
   };
 
   const deleteQa = (reelId: string, qaId: string) => {
@@ -378,7 +336,7 @@ function ReelGameLab() {
         r.id !== reelId ? r : { ...r, qaBank: r.qaBank.filter((q) => q.id !== qaId) }
       )
     );
-    showToast("Q&A removed");
+    showToast("Removed");
   };
 
   const addQa = (reelId: string) => {
@@ -394,56 +352,53 @@ function ReelGameLab() {
     );
     setNewQa({ question: "", answer: "", clue: "" });
     setNewQaOpen(false);
-    showToast("New Telugu Q&A added!");
+    showToast("Added!");
   };
 
   const copyShootSheet = async (reel: ReelGame) => {
     const text = [
-      `🎬 REEL #${reel.order}: ${reel.title} (${reel.teluguTag})`,
-      `🌐 Language: ${reel.language} | Category: ${reel.category}`,
-      `👥 Players: ${reel.players} | Ref: ${reel.url}`,
+      `REEL #${reel.order}: ${reel.title} (${reel.teluguTag})`,
+      `Language: ${reel.language} | Category: ${reel.category}`,
+      `Players: ${reel.players} | Ref: ${reel.url}`,
       ``,
-      `🕹️ HOW TO PLAY:`,
+      `HOW TO PLAY:`,
       ...reel.howToPlay.map((step, i) => `${i + 1}. ${step}`),
       ``,
-      `🏆 SCORING: ${reel.scoringRule}`,
+      `SCORING: ${reel.scoringRule}`,
       ``,
-      `🎒 THINGS / PROPS NEEDED:`,
+      `PROPS NEEDED:`,
       ...reel.propsNeeded.map((p) => `${getPropSticker(p)} ${p}`),
       ``,
-      `❓ TELUGU Q&A / PROMPTS:`,
+      `TELUGU Q&A / PROMPTS:`,
       ...reel.qaBank.map(
         (qa, i) =>
-          `${i + 1}. Q: ${qa.question} | A: ${qa.answer}${qa.clue ? ` (Clue: ${qa.clue})` : ""}`
+          `${i + 1}. ${qa.question} — ${qa.answer}${qa.clue ? ` (${qa.clue})` : ""}`
       ),
       ``,
-      `✨ TWIST IDEA: ${reel.twistIdea}`,
+      `TWIST: ${reel.twistIdea}`,
     ].join("\n");
-
     try {
       await navigator.clipboard.writeText(text);
-      showToast("Shoot sheet copied for WhatsApp!");
+      showToast("Copied for WhatsApp!");
     } catch {
-      showToast("Could not copy automatically");
+      showToast("Copy failed");
     }
   };
 
   const copyBatchTemplate = async () => {
     const text = [
-      `🎬 NEW BATCH VIDEO TEMPLATE (Telugu Squad Reel)`,
-      `Total Length: ~34 seconds | Format: 9:16 Vertical`,
+      `NEW BATCH VIDEO TEMPLATE (~34s Vertical)`,
       ``,
       ...batchScenes.map(
         (s, i) =>
-          `${i + 1}. [${s.timeRange}] ${s.title}\n   Action: ${s.visualAction}\n   Audio: ${s.audioCue}\n   Props: ${s.props}\n   Ref: ${s.inspirationRef}`
+          `${i + 1}. [${s.timeRange}] ${s.title}\n   Action: ${s.visualAction}\n   Audio: ${s.audioCue}\n   Props: ${s.props}`
       ),
     ].join("\n\n");
-
     try {
       await navigator.clipboard.writeText(text);
-      showToast("Batch video template copied!");
+      showToast("Batch script copied!");
     } catch {
-      showToast("Could not copy automatically");
+      showToast("Copy failed");
     }
   };
 
@@ -475,18 +430,16 @@ function ReelGameLab() {
       players: newReelForm.players.trim() || "2–4 Friends",
       difficulty: "Easy",
       bestFor: "Custom batch shoot",
-      summary:
-        newReelForm.summary.trim() || "Added from Instagram reference link.",
-      howToPlay: ["Add your rules here after watching the reel."],
+      summary: newReelForm.summary.trim() || "Added from Instagram link.",
+      howToPlay: ["Add rules after watching the reel."],
       scoringRule: "TBD",
       propsNeeded: propsArr.length > 0 ? propsArr : ["Phone + tripod"],
       editingTips: ["Keep hook strong in first 2 seconds."],
-      twistIdea: "Add a Telugu movie/song twist for extra laughs!",
+      twistIdea: "Add a Telugu movie/song twist!",
       qaBank: [],
     };
     setReels((prev) => [...prev, added]);
     setAddReelOpen(false);
-    openReelModal(added.id);
     setNewReelForm({
       title: "",
       url: "",
@@ -497,7 +450,8 @@ function ReelGameLab() {
       propsText: "",
       summary: "",
     });
-    showToast("New reel added to vault!");
+    openReelPage(added.id);
+    showToast("Reel added!");
   };
 
   const resetAllData = () => {
@@ -505,66 +459,66 @@ function ReelGameLab() {
     setReels(INITIAL_REEL_GAMES);
     setBatchScenes(INITIAL_BATCH_TEMPLATE);
     setCheckedProps({});
+    setPlannedIds([]);
     window.localStorage.removeItem(STORAGE_REELS_KEY);
     window.localStorage.removeItem(STORAGE_BATCH_KEY);
     window.localStorage.removeItem(STORAGE_PROPS_KEY);
-    showToast("Reset to default 15 reels!");
+    window.localStorage.removeItem(STORAGE_PLANNED_KEY);
+    showToast("Reset complete!");
   };
 
   const saveBatchScene = () => {
     if (!sceneDraft) return;
-    setBatchScenes((prev) =>
-      prev.map((s) => (s.id === sceneDraft.id ? sceneDraft : s))
-    );
+    setBatchScenes((prev) => prev.map((s) => (s.id === sceneDraft.id ? sceneDraft : s)));
     setEditingSceneId(null);
     setSceneDraft(null);
-    showToast("Shot updated!");
+    showToast("Shot saved!");
   };
 
   return (
-    <div className="relative min-h-[100dvh] w-full bg-[#070913] text-slate-100">
-      {/* Ambient Aurora Backdrop */}
-      <div className="pointer-events-none fixed inset-0 -z-0 overflow-hidden">
-        <div className="absolute -left-32 -top-32 h-[420px] w-[420px] rounded-full bg-rose-500/15 blur-[120px]" />
-        <div className="absolute right-[-120px] top-[10%] h-[460px] w-[460px] rounded-full bg-amber-500/12 blur-[130px]" />
-        <div className="absolute bottom-[-140px] left-[30%] h-[440px] w-[440px] rounded-full bg-cyan-500/12 blur-[130px]" />
-      </div>
-
-      {/* Glass Header */}
-      <header className="sticky top-0 z-30 border-b border-white/[0.07] bg-[#070913]/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
+    <div
+      className="min-h-screen w-full text-slate-100"
+      style={{
+        backgroundColor: "#070913",
+        backgroundImage:
+          "radial-gradient(circle at 12% 8%, rgba(244,63,94,0.14), transparent 34%), radial-gradient(circle at 88% 12%, rgba(251,191,36,0.10), transparent 36%), radial-gradient(circle at 50% 90%, rgba(34,211,238,0.09), transparent 40%)",
+      }}
+    >
+      {/* Lightweight Sticky Top Bar (No GPU backdrop blur stall) */}
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#070913]/95">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3 sm:px-6">
+          <div className="flex items-center gap-2 sm:gap-3">
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-cyan-400/40 hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-cyan-400/40"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              mukulmbr.in
+              <span className="hidden sm:inline">mukulmbr.in</span>
             </Link>
-            <div className="flex items-center gap-2">
-              <span className="hidden h-2 w-2 rounded-full bg-gradient-to-r from-rose-400 to-amber-400 sm:inline-block" />
-              <span className="font-display text-sm font-bold tracking-tight text-white sm:text-base">
-                Reel Game Lab
-              </span>
-            </div>
+            <span className="font-display text-sm font-bold text-white sm:text-base">
+              Reel Game Lab
+            </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={runSpinner}
-              className="inline-flex items-center gap-1.5 rounded-full border border-violet-400/40 bg-violet-500/15 px-3 py-1.5 text-xs font-semibold text-violet-200 transition hover:bg-violet-500/25"
+              className="inline-flex items-center gap-1 rounded-full border border-violet-400/40 bg-violet-500/15 px-2.5 py-1.5 text-xs font-semibold text-violet-200 hover:bg-violet-500/25 sm:px-3"
             >
               <Shuffle className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Spin</span>
             </button>
             <button
               type="button"
-              onClick={() => setShoppingOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/25"
+              onClick={() => {
+                setShoppingOpen((v) => !v);
+                setAddReelOpen(false);
+                setSpinOpen(false);
+              }}
+              className="inline-flex items-center gap-1 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-1.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25 sm:px-3"
             >
               <ShoppingBag className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Shopping</span>
               {plannedIds.length > 0 && (
                 <span className="rounded-full bg-emerald-400 px-1.5 text-[10px] font-black text-slate-950">
                   {plannedIds.length}
@@ -573,35 +527,231 @@ function ReelGameLab() {
             </button>
             <button
               type="button"
-              onClick={() => setAddReelOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-rose-500 via-orange-400 to-amber-400 px-3.5 py-1.5 text-xs font-bold text-slate-950 shadow-lg shadow-rose-500/20 transition hover:scale-[1.03] active:scale-95"
+              onClick={() => {
+                setAddReelOpen((v) => !v);
+                setShoppingOpen(false);
+                setSpinOpen(false);
+              }}
+              className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-rose-500 to-amber-400 px-3 py-1.5 text-xs font-bold text-slate-950"
             >
               <Plus className="h-3.5 w-3.5" />
-              Add Reel
+              <span className="hidden sm:inline">Add Reel</span>
             </button>
             <button
               type="button"
               onClick={resetAllData}
-              title="Reset edits to defaults"
-              className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-slate-400 transition hover:border-white/25 hover:text-white"
+              title="Reset"
+              className="inline-flex items-center justify-center rounded-full border border-white/15 bg-white/[0.04] p-1.5 text-slate-400 hover:text-white"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Reset</span>
             </button>
           </div>
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10">
-        {activeReel ? (
-          /* FULL-PAGE REEL DETAIL VIEW (No popup — native scrolling on mobile & desktop!) */
-          <article className="space-y-6 pb-16">
-            {/* Top Back Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.08] bg-[#0d1222]/85 p-3 sm:p-4">
+      <main className="mx-auto max-w-7xl px-3 py-5 sm:px-6 sm:py-8">
+        {/* Inline Shopping List Panel */}
+        {shoppingOpen && (
+          <section className="mb-6 rounded-2xl border border-emerald-400/35 bg-[#0d1222] p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-display text-base font-bold text-white">
+                🛒 Batch Shopping List ({plannedIds.length} games planned)
+              </h2>
               <button
                 type="button"
-                onClick={() => setModalReelId(null)}
-                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2 text-xs font-bold text-white transition hover:bg-white hover:text-slate-950"
+                onClick={() => setShoppingOpen(false)}
+                className="rounded-full p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            {masterShoppingList.length === 0 ? (
+              <p className="mt-3 text-xs text-slate-400">
+                Tap &ldquo;+ Plan&rdquo; on any reel cards to build a combined shopping list!
+              </p>
+            ) : (
+              <div className="mt-3 space-y-2">
+                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {masterShoppingList.map((item) => (
+                    <div
+                      key={item.prop}
+                      className="flex items-center justify-between rounded-xl border border-white/10 bg-[#070913] px-3 py-2 text-xs"
+                    >
+                      <span className="flex items-center gap-2">
+                        <span>{item.sticker}</span>
+                        {item.prop}
+                      </span>
+                      <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold">
+                        ×{item.count}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const txt = masterShoppingList
+                      .map((i) => `${i.sticker} ${i.prop}`)
+                      .join("\n");
+                    await navigator.clipboard.writeText(`BATCH SHOPPING LIST:\n${txt}`);
+                    showToast("Shopping list copied!");
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950"
+                >
+                  <Copy className="h-3.5 w-3.5" /> Copy for WhatsApp
+                </button>
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* Inline Random Game Spinner Panel */}
+        {spinOpen && spinPick && (
+          <section className="mb-6 rounded-2xl border border-violet-400/40 bg-[#0d1222] p-5 text-center">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-bold uppercase tracking-wider text-violet-300">
+                {spinning ? "🎲 Spinning..." : "🎉 Tonight's Random Pick!"}
+              </p>
+              <button
+                type="button"
+                onClick={() => setSpinOpen(false)}
+                className="rounded-full p-1 text-slate-400 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row sm:justify-center sm:text-left">
+              {spinPick.previewImage && (
+                <img
+                  src={spinPick.previewImage}
+                  alt={spinPick.title}
+                  className="h-40 w-28 rounded-xl object-cover"
+                />
+              )}
+              <div>
+                <h3 className="font-display text-lg font-bold text-white">
+                  #{spinPick.order} {spinPick.title}
+                </h3>
+                <p className="text-xs text-amber-200">{spinPick.teluguTag}</p>
+                <div className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
+                  <button
+                    type="button"
+                    onClick={runSpinner}
+                    className="rounded-full border border-white/15 px-4 py-2 text-xs font-semibold text-white"
+                  >
+                    🎲 Spin Again
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openReelPage(spinPick.id)}
+                    className="rounded-full bg-gradient-to-r from-rose-500 to-amber-400 px-5 py-2 text-xs font-bold text-slate-950"
+                  >
+                    Open Guide
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Inline Add Reel Form */}
+        {addReelOpen && (
+          <form
+            onSubmit={handleAddReel}
+            className="mb-6 rounded-2xl border border-amber-400/35 bg-[#0d1222] p-4 sm:p-5"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-base font-bold text-white">
+                Add New Instagram Reel
+              </h2>
+              <button
+                type="button"
+                onClick={() => setAddReelOpen(false)}
+                className="rounded-full p-1 text-slate-400 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+              <input
+                required
+                value={newReelForm.title}
+                onChange={(e) => setNewReelForm({ ...newReelForm, title: e.target.value })}
+                placeholder="Game / Reel Title"
+                className="rounded-xl border border-white/15 bg-[#070913] px-3 py-2 text-xs text-white outline-none focus:border-amber-400"
+              />
+              <input
+                required
+                value={newReelForm.url}
+                onChange={(e) => setNewReelForm({ ...newReelForm, url: e.target.value })}
+                placeholder="Instagram URL (https://www.instagram.com/p/...)"
+                className="rounded-xl border border-white/15 bg-[#070913] px-3 py-2 text-xs text-white outline-none focus:border-amber-400"
+              />
+              <select
+                value={newReelForm.language}
+                onChange={(e) =>
+                  setNewReelForm({ ...newReelForm, language: e.target.value as ReelLanguage })
+                }
+                className="rounded-xl border border-white/15 bg-[#070913] px-3 py-2 text-xs text-white outline-none"
+              >
+                {REEL_LANGUAGES.filter((l) => l !== "All").map((l) => (
+                  <option key={l} value={l}>
+                    {l}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={newReelForm.category}
+                onChange={(e) =>
+                  setNewReelForm({ ...newReelForm, category: e.target.value as ReelCategory })
+                }
+                className="rounded-xl border border-white/15 bg-[#070913] px-3 py-2 text-xs text-white outline-none"
+              >
+                {REEL_CATEGORIES.filter((c) => c !== "All").map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+              <input
+                value={newReelForm.propsText}
+                onChange={(e) => setNewReelForm({ ...newReelForm, propsText: e.target.value })}
+                placeholder="Props (comma separated: bell, balloons...)"
+                className="rounded-xl border border-white/15 bg-[#070913] px-3 py-2 text-xs text-white outline-none"
+              />
+              <input
+                value={newReelForm.players}
+                onChange={(e) => setNewReelForm({ ...newReelForm, players: e.target.value })}
+                placeholder="Players (e.g., 2–4 Friends)"
+                className="rounded-xl border border-white/15 bg-[#070913] px-3 py-2 text-xs text-white outline-none"
+              />
+            </div>
+            <div className="mt-3 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setAddReelOpen(false)}
+                className="rounded-full border border-white/15 px-4 py-1.5 text-xs text-slate-300"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="rounded-full bg-gradient-to-r from-rose-500 to-amber-400 px-5 py-1.5 text-xs font-bold text-slate-950"
+              >
+                Save Reel
+              </button>
+            </div>
+          </form>
+        )}
+
+        {/* MAIN CONTENT: Either Full-Page Reel Detail OR Gallery */}
+        {activeReel ? (
+          <article className="space-y-5 pb-16">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[#0d1222] p-3">
+              <button
+                type="button"
+                onClick={() => setSelectedReelId(null)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-bold text-white hover:bg-white hover:text-slate-950"
               >
                 <ArrowLeft className="h-4 w-4" />
                 Back to All Reels
@@ -610,18 +760,18 @@ function ReelGameLab() {
                 <button
                   type="button"
                   onClick={() => togglePlanned(activeReel.id)}
-                  className={`rounded-full border px-3.5 py-2 text-xs font-bold transition ${
+                  className={`rounded-full border px-3 py-2 text-xs font-bold ${
                     plannedIds.includes(activeReel.id)
                       ? "border-emerald-400/50 bg-emerald-500/20 text-emerald-200"
-                      : "border-white/15 bg-white/[0.05] text-slate-200 hover:border-emerald-400/40"
+                      : "border-white/15 bg-white/5 text-slate-200"
                   }`}
                 >
-                  {plannedIds.includes(activeReel.id) ? "✓ In Shopping List" : "+ Add to Shopping List"}
+                  {plannedIds.includes(activeReel.id) ? "✓ In List" : "+ Plan"}
                 </button>
                 <button
                   type="button"
                   onClick={() => copyShootSheet(activeReel)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-3.5 py-2 text-xs font-bold text-slate-950"
                 >
                   <Copy className="h-3.5 w-3.5" />
                   Copy Sheet
@@ -630,7 +780,7 @@ function ReelGameLab() {
             </div>
 
             <div className="grid gap-6 lg:grid-cols-12">
-              {/* Left Column: Poster / IG Embed */}
+              {/* Left: Poster + Optional Embed */}
               <div className="lg:col-span-4">
                 <div className="mx-auto max-w-[300px] overflow-hidden rounded-2xl border border-white/10 bg-black lg:max-w-none">
                   {showEmbed ? (
@@ -654,9 +804,9 @@ function ReelGameLab() {
                         </div>
                       )}
                       <span
-                        className={`absolute left-3 top-3 rounded-full border px-2.5 py-0.5 text-[11px] font-bold backdrop-blur-md ${LANG_STYLES[activeReel.language]}`}
+                        className={`absolute left-3 top-3 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${LANG_STYLES[activeReel.language]}`}
                       >
-                        🌐 {activeReel.language}
+                        {activeReel.language}
                       </span>
                     </div>
                   )}
@@ -666,7 +816,7 @@ function ReelGameLab() {
                   <button
                     type="button"
                     onClick={() => setShowEmbed((v) => !v)}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.05] px-3 py-2.5 text-xs font-semibold text-white transition hover:bg-white/10"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-[#0d1222] px-3 py-2.5 text-xs font-semibold text-white"
                   >
                     {showEmbed ? (
                       <>
@@ -682,58 +832,55 @@ function ReelGameLab() {
                     href={activeReel.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-400 px-3 py-2.5 text-xs font-bold text-slate-950 transition hover:opacity-90"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-400 px-3 py-2.5 text-xs font-bold text-slate-950"
                   >
-                    Open IG
-                    <ExternalLink className="h-3.5 w-3.5" />
+                    Open IG <ExternalLink className="h-3.5 w-3.5" />
                   </a>
                 </div>
 
                 <div className="mt-3 grid grid-cols-2 gap-2">
-                  <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-3">
+                  <div className="rounded-xl border border-white/10 bg-[#0d1222] p-3">
                     <p className="flex items-center gap-1 text-[10px] text-slate-400">
                       <Users className="h-3 w-3" /> Players
                     </p>
-                    <p className="mt-0.5 text-xs font-semibold text-white">
-                      {activeReel.players}
-                    </p>
+                    <p className="mt-0.5 text-xs font-semibold">{activeReel.players}</p>
                   </div>
-                  <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-3">
+                  <div className="rounded-xl border border-white/10 bg-[#0d1222] p-3">
                     <p className="flex items-center gap-1 text-[10px] text-slate-400">
                       <Clock className="h-3 w-3" /> Length
                     </p>
-                    <p className="mt-0.5 text-xs font-semibold text-white">
+                    <p className="mt-0.5 text-xs font-semibold">
                       {formatDuration(activeReel.durationSec)}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-3">
+                  <div className="rounded-xl border border-white/10 bg-[#0d1222] p-3">
                     <p className="flex items-center gap-1 text-[10px] text-slate-400">
                       <Heart className="h-3 w-3 text-rose-400" /> Likes
                     </p>
-                    <p className="mt-0.5 text-xs font-semibold text-white">
+                    <p className="mt-0.5 text-xs font-semibold">
                       {formatLikes(activeReel.likes)}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-3">
+                  <div className="rounded-xl border border-white/10 bg-[#0d1222] p-3">
                     <p className="flex items-center gap-1 text-[10px] text-slate-400">
                       <MessageCircle className="h-3 w-3 text-cyan-400" /> Comments
                     </p>
-                    <p className="mt-0.5 text-xs font-semibold text-white">
+                    <p className="mt-0.5 text-xs font-semibold">
                       {formatLikes(activeReel.comments)}
                     </p>
                   </div>
                 </div>
               </div>
 
-              {/* Right Column: Full Details */}
+              {/* Right: All Details */}
               <div className="space-y-5 lg:col-span-8">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full border border-white/15 bg-white/[0.05] px-2.5 py-0.5 text-xs font-bold text-white">
+                    <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 text-xs font-bold">
                       Reel #{activeReel.order}
                     </span>
                     <span
-                      className={`rounded-full border bg-gradient-to-r px-2.5 py-0.5 text-xs font-semibold ${CAT_ACCENT[activeReel.category]}`}
+                      className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${CAT_ACCENT[activeReel.category]}`}
                     >
                       {activeReel.category}
                     </span>
@@ -743,48 +890,45 @@ function ReelGameLab() {
                       {activeReel.language}
                     </span>
                   </div>
-                  <h2 className="mt-3 font-display text-2xl font-bold text-white sm:text-3xl">
+                  <h1 className="mt-3 font-display text-2xl font-bold text-white sm:text-3xl">
                     {activeReel.title}
-                  </h2>
+                  </h1>
                   <p className="mt-1 text-sm text-amber-200/85">
-                    {activeReel.teluguTag} · by{" "}
-                    <span className="font-semibold text-white">{activeReel.creator}</span>
+                    {activeReel.teluguTag} · by {activeReel.creator}
                   </p>
                   <p className="mt-3 text-sm leading-relaxed text-slate-300">
                     {activeReel.summary}
                   </p>
                 </div>
 
-                {/* Live Game Host Mode */}
                 {activeReel.isGame && <HostModeBar />}
 
-                {/* Things / Props Needed with Stickers */}
-                <section className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4 sm:p-5">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="font-display text-sm font-bold text-white">
+                {/* Props Checklist with Stickers */}
+                <section className="rounded-2xl border border-white/10 bg-[#0d1222] p-4 sm:p-5">
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-display text-sm font-bold text-white">
                       🎒 Things / Props Needed
-                    </h3>
-                    <span className="text-[11px] text-slate-400">Tap to tick off</span>
+                    </h2>
+                    <span className="text-[11px] text-slate-400">Tap to tick</span>
                   </div>
                   <div className="mt-3 grid gap-2 sm:grid-cols-2">
                     {activeReel.propsNeeded.map((prop) => {
                       const checked = !!checkedProps[`${activeReel.id}::${prop}`];
-                      const sticker = getPropSticker(prop);
                       return (
                         <button
                           type="button"
                           key={prop}
                           onClick={() => toggleProp(activeReel.id, prop)}
-                          className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left text-xs transition ${
+                          className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left text-xs ${
                             checked
                               ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-200 line-through"
-                              : "border-white/10 bg-[#0d1222] text-slate-100 hover:border-amber-400/40"
+                              : "border-white/10 bg-[#070913] text-slate-100"
                           }`}
                         >
-                          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/[0.05] text-base">
-                            {sticker}
+                          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/5 text-base">
+                            {getPropSticker(prop)}
                           </span>
-                          <span className="flex-1 leading-snug">{prop}</span>
+                          <span className="flex-1">{prop}</span>
                           <CheckCircle2
                             className={`h-4 w-4 shrink-0 ${
                               checked ? "text-emerald-400" : "text-slate-600"
@@ -798,10 +942,10 @@ function ReelGameLab() {
 
                 {/* Rules & Twist */}
                 <div className="grid gap-4 md:grid-cols-2">
-                  <section className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4">
-                    <h3 className="font-display text-sm font-bold text-white">
+                  <section className="rounded-2xl border border-white/10 bg-[#0d1222] p-4">
+                    <h2 className="font-display text-sm font-bold text-white">
                       🕹️ How to Play
-                    </h3>
+                    </h2>
                     <ol className="mt-3 space-y-2 text-xs leading-relaxed text-slate-300">
                       {activeReel.howToPlay.map((step, i) => (
                         <li key={i} className="flex gap-2">
@@ -812,7 +956,7 @@ function ReelGameLab() {
                         </li>
                       ))}
                     </ol>
-                    <div className="mt-3 rounded-xl bg-[#0d1222] p-2.5 text-xs">
+                    <div className="mt-3 rounded-xl bg-[#070913] p-2.5 text-xs">
                       <span className="font-semibold text-amber-300">🏆 Scoring: </span>
                       <span className="text-slate-300">{activeReel.scoringRule}</span>
                     </div>
@@ -820,17 +964,17 @@ function ReelGameLab() {
 
                   <div className="space-y-3">
                     <section className="rounded-2xl border border-amber-400/30 bg-amber-500/10 p-4">
-                      <h3 className="font-display text-sm font-bold text-amber-200">
+                      <h2 className="font-display text-sm font-bold text-amber-200">
                         ✨ Telugu Twist Idea
-                      </h3>
+                      </h2>
                       <p className="mt-1.5 text-xs leading-relaxed text-amber-50/90">
                         {activeReel.twistIdea}
                       </p>
                     </section>
-                    <section className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4">
-                      <h3 className="font-display text-sm font-bold text-white">
+                    <section className="rounded-2xl border border-white/10 bg-[#0d1222] p-4">
+                      <h2 className="font-display text-sm font-bold text-white">
                         ✂️ Editing Tips
-                      </h3>
+                      </h2>
                       <ul className="mt-2 space-y-1.5 text-xs text-slate-300">
                         {activeReel.editingTips.map((tip, i) => (
                           <li key={i} className="flex gap-2">
@@ -843,11 +987,11 @@ function ReelGameLab() {
                   </div>
                 </div>
 
-                {/* Editable Q&A / Draft Pool / Budget Auction / Old Ads */}
-                <section className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4 sm:p-5">
+                {/* Q&A / Draft Pool / Unreleased TFI / Old TV Ads */}
+                <section className="rounded-2xl border border-white/10 bg-[#0d1222] p-4 sm:p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <h3 className="font-display text-sm font-bold text-white">
+                      <h2 className="font-display text-sm font-bold text-white">
                         {activeReel.code === "DhNTbRlphxs"
                           ? `🏏 Latest T20 & All-Time India Draft Pool (${activeReel.qaBank.length})`
                           : activeReel.code === "DeT_Y1WvH-P"
@@ -855,20 +999,20 @@ function ReelGameLab() {
                           : activeReel.code === "DhIc82vh78G"
                           ? `📺 Classic TV Ads + Watch Links (${activeReel.qaBank.length})`
                           : `❓ Telugu Q&A / Movie Prompts (${activeReel.qaBank.length})`}
-                      </h3>
+                      </h2>
                       <p className="text-[11px] text-slate-400">
                         {activeReel.code === "DhNTbRlphxs"
-                          ? "Tap Side A or Side B to build your Playing XI live!"
+                          ? "Tap Side A or Side B to draft your Playing XI"
                           : activeReel.code === "DeT_Y1WvH-P"
-                          ? "Budget: 40 pts per side · Max 4 movies each — tap to buy!"
-                          : "Famous Telugu movies & songs — edit or add your own anytime"}
+                          ? "Budget: 40 pts per side · Max 4 movies each"
+                          : "Edit or add your own Telugu movies & songs anytime"}
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => setRevealAll((v) => !v)}
-                        className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-white/10"
+                        className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-slate-200"
                       >
                         {revealAll ? (
                           <>
@@ -883,14 +1027,13 @@ function ReelGameLab() {
                       <button
                         type="button"
                         onClick={() => setNewQaOpen((v) => !v)}
-                        className="inline-flex items-center gap-1 rounded-full bg-cyan-400 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-cyan-300"
+                        className="inline-flex items-center gap-1 rounded-full bg-cyan-400 px-3 py-1.5 text-xs font-bold text-slate-950"
                       >
                         <Plus className="h-3.5 w-3.5" /> Add
                       </button>
                     </div>
                   </div>
 
-                  {/* Live Draft / Budget Status Bar for #05 & #08 */}
                   {(activeReel.code === "DhNTbRlphxs" ||
                     activeReel.code === "DeT_Y1WvH-P") && (() => {
                     const aItems = activeReel.qaBank.filter((q) => draftPick[q.id] === "A");
@@ -927,37 +1070,37 @@ function ReelGameLab() {
                   })()}
 
                   {newQaOpen && (
-                    <div className="mt-3 space-y-2 rounded-xl border border-cyan-400/40 bg-[#0d1222] p-3.5">
+                    <div className="mt-3 space-y-2 rounded-xl border border-cyan-400/40 bg-[#070913] p-3.5">
                       <input
                         value={newQa.question}
                         onChange={(e) => setNewQa({ ...newQa, question: e.target.value })}
                         placeholder="Question / Movie / Player..."
-                        className="w-full rounded-lg border border-white/15 bg-[#070913] px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
+                        className="w-full rounded-lg border border-white/15 bg-[#0d1222] px-3 py-2 text-xs text-white outline-none"
                       />
                       <input
                         value={newQa.answer}
                         onChange={(e) => setNewQa({ ...newQa, answer: e.target.value })}
                         placeholder="Answer / Director / Role"
-                        className="w-full rounded-lg border border-white/15 bg-[#070913] px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
+                        className="w-full rounded-lg border border-white/15 bg-[#0d1222] px-3 py-2 text-xs text-white outline-none"
                       />
                       <input
                         value={newQa.clue}
                         onChange={(e) => setNewQa({ ...newQa, clue: e.target.value })}
                         placeholder="Optional clue"
-                        className="w-full rounded-lg border border-white/15 bg-[#070913] px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
+                        className="w-full rounded-lg border border-white/15 bg-[#0d1222] px-3 py-2 text-xs text-white outline-none"
                       />
                       <div className="flex justify-end gap-2">
                         <button
                           type="button"
                           onClick={() => setNewQaOpen(false)}
-                          className="rounded-lg border border-white/15 px-3 py-1 text-xs text-slate-400"
+                          className="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-slate-300"
                         >
                           Cancel
                         </button>
                         <button
                           type="button"
                           onClick={() => addQa(activeReel.id)}
-                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-500 px-3 py-1 text-xs font-bold text-slate-950"
+                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-bold text-slate-950"
                         >
                           <Check className="h-3.5 w-3.5" /> Save
                         </button>
@@ -966,890 +1109,510 @@ function ReelGameLab() {
                   )}
 
                   <div className="mt-3 space-y-2">
-                    {activeReel.qaBank.length === 0 ? (
-                      <p className="rounded-xl border border-dashed border-white/15 p-4 text-center text-xs text-slate-400">
-                        No items yet. Click Add to create custom Telugu prompts!
-                      </p>
-                    ) : (
-                      activeReel.qaBank.map((qa, idx) => {
-                        const isShown = revealAll || !!revealedIds[qa.id];
-                        const isEditing = editingQaId === qa.id;
-                        return (
-                          <div
-                            key={qa.id}
-                            className="rounded-xl border border-white/[0.08] bg-[#0d1222]/90 p-3.5"
-                          >
-                            {isEditing ? (
-                              <div className="space-y-2">
-                                <input
-                                  value={qaDraft.question}
-                                  onChange={(e) =>
-                                    setQaDraft({ ...qaDraft, question: e.target.value })
-                                  }
-                                  className="w-full rounded-lg border border-white/15 bg-[#070913] px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
-                                />
-                                <input
-                                  value={qaDraft.answer}
-                                  onChange={(e) =>
-                                    setQaDraft({ ...qaDraft, answer: e.target.value })
-                                  }
-                                  className="w-full rounded-lg border border-white/15 bg-[#070913] px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
-                                />
-                                <input
-                                  value={qaDraft.clue}
-                                  onChange={(e) =>
-                                    setQaDraft({ ...qaDraft, clue: e.target.value })
-                                  }
-                                  placeholder="Optional clue"
-                                  className="w-full rounded-lg border border-white/15 bg-[#070913] px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
-                                />
-                                <div className="flex justify-end gap-2">
-                                  <button
-                                    type="button"
-                                    onClick={() => setEditingQaId(null)}
-                                    className="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-slate-300"
-                                  >
-                                    Cancel
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => saveEditQa(activeReel.id, qa.id)}
-                                    className="rounded-lg bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-slate-950"
-                                  >
-                                    Save
-                                  </button>
-                                </div>
+                    {activeReel.qaBank.map((qa, idx) => {
+                      const isShown =
+                        revealAll ||
+                        !!revealedIds[qa.id] ||
+                        activeReel.code === "DhNTbRlphxs" ||
+                        activeReel.code === "DeT_Y1WvH-P";
+                      const isEditing = editingQaId === qa.id;
+                      return (
+                        <div
+                          key={qa.id}
+                          className="rounded-xl border border-white/10 bg-[#070913] p-3.5"
+                        >
+                          {isEditing ? (
+                            <div className="space-y-2">
+                              <input
+                                value={qaDraft.question}
+                                onChange={(e) =>
+                                  setQaDraft({ ...qaDraft, question: e.target.value })
+                                }
+                                className="w-full rounded-lg border border-white/15 bg-[#0d1222] px-3 py-2 text-xs text-white outline-none"
+                              />
+                              <input
+                                value={qaDraft.answer}
+                                onChange={(e) =>
+                                  setQaDraft({ ...qaDraft, answer: e.target.value })
+                                }
+                                className="w-full rounded-lg border border-white/15 bg-[#0d1222] px-3 py-2 text-xs text-white outline-none"
+                              />
+                              <input
+                                value={qaDraft.clue}
+                                onChange={(e) =>
+                                  setQaDraft({ ...qaDraft, clue: e.target.value })
+                                }
+                                placeholder="Optional clue"
+                                className="w-full rounded-lg border border-white/15 bg-[#0d1222] px-3 py-2 text-xs text-white outline-none"
+                              />
+                              <div className="flex justify-end gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => setEditingQaId(null)}
+                                  className="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-slate-300"
+                                >
+                                  Cancel
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => saveEditQa(activeReel.id, qa.id)}
+                                  className="rounded-lg bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-slate-950"
+                                >
+                                  Save
+                                </button>
                               </div>
-                            ) : (
-                              <div className="flex flex-wrap items-start justify-between gap-2">
-                                <div className="min-w-0 flex-1">
-                                  <p className="text-xs font-semibold text-white">
-                                    <span className="mr-1.5 text-amber-300">#{idx + 1}</span>
-                                    {qa.question}
-                                    {qa.group && (
-                                      <span className="ml-2 rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[10px] font-medium text-slate-300">
-                                        {qa.group}
-                                      </span>
-                                    )}
-                                    {typeof qa.cost === "number" && (
-                                      <span className="ml-1.5 rounded-full bg-amber-400/20 px-2 py-0.5 text-[10px] font-bold text-amber-200">
-                                        {qa.cost} pts
-                                      </span>
-                                    )}
-                                  </p>
-                                  {qa.clue && (
-                                    <p className="mt-1 text-[11px] text-slate-400">
-                                      💡 Clue: {qa.clue}
-                                    </p>
+                            </div>
+                          ) : (
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0 flex-1">
+                                <p className="text-xs font-semibold text-white">
+                                  <span className="mr-1.5 text-amber-300">#{idx + 1}</span>
+                                  {qa.question}
+                                  {qa.group && (
+                                    <span className="ml-2 rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[10px] text-slate-300">
+                                      {qa.group}
+                                    </span>
                                   )}
-                                  <div className="mt-2 flex flex-wrap items-center gap-2">
-                                    {isShown ||
-                                    activeReel.code === "DhNTbRlphxs" ||
-                                    activeReel.code === "DeT_Y1WvH-P" ? (
-                                      <span className="inline-block rounded-lg border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-200">
-                                        ✅ {qa.answer}
-                                      </span>
-                                    ) : (
+                                  {typeof qa.cost === "number" && (
+                                    <span className="ml-1.5 rounded-full bg-amber-400/20 px-2 py-0.5 text-[10px] font-bold text-amber-200">
+                                      {qa.cost} pts
+                                    </span>
+                                  )}
+                                </p>
+                                {qa.clue && (
+                                  <p className="mt-1 text-[11px] text-slate-400">
+                                    💡 {qa.clue}
+                                  </p>
+                                )}
+                                <div className="mt-2 flex flex-wrap items-center gap-2">
+                                  {isShown ? (
+                                    <span className="rounded-lg border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-200">
+                                      ✅ {qa.answer}
+                                    </span>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setRevealedIds((p) => ({ ...p, [qa.id]: true }))
+                                      }
+                                      className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] text-slate-300"
+                                    >
+                                      <Eye className="h-3 w-3" /> Reveal
+                                    </button>
+                                  )}
+                                  {qa.mediaUrl && (
+                                    <a
+                                      href={qa.mediaUrl}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      className="inline-flex items-center gap-1 rounded-lg border border-rose-400/35 bg-rose-500/15 px-2.5 py-1 text-[11px] font-semibold text-rose-200"
+                                    >
+                                      <Play className="h-3 w-3 fill-rose-200" />
+                                      {qa.mediaLabel ?? "Watch Ad"}
+                                    </a>
+                                  )}
+                                  {(activeReel.code === "DhNTbRlphxs" ||
+                                    activeReel.code === "DeT_Y1WvH-P") && (
+                                    <>
                                       <button
                                         type="button"
-                                        onClick={() =>
-                                          setRevealedIds((p) => ({ ...p, [qa.id]: true }))
-                                        }
-                                        className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-slate-300 hover:bg-white/10 hover:text-white"
+                                        onClick={() => assignDraft(qa.id, "A")}
+                                        className={`rounded-lg border px-2 py-1 text-[10px] font-bold ${
+                                          draftPick[qa.id] === "A"
+                                            ? "border-amber-400 bg-amber-400 text-slate-950"
+                                            : "border-amber-400/30 text-amber-200"
+                                        }`}
                                       >
-                                        <Eye className="h-3 w-3" /> Tap to reveal answer
+                                        {draftPick[qa.id] === "A" ? "✓ Side A" : "+ Side A"}
                                       </button>
-                                    )}
-                                    {qa.mediaUrl && (
-                                      <a
-                                        href={qa.mediaUrl}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        className="inline-flex items-center gap-1 rounded-lg border border-rose-400/35 bg-rose-500/15 px-2.5 py-1 text-[11px] font-semibold text-rose-200 hover:bg-rose-500/25"
+                                      <button
+                                        type="button"
+                                        onClick={() => assignDraft(qa.id, "B")}
+                                        className={`rounded-lg border px-2 py-1 text-[10px] font-bold ${
+                                          draftPick[qa.id] === "B"
+                                            ? "border-cyan-400 bg-cyan-400 text-slate-950"
+                                            : "border-cyan-400/30 text-cyan-200"
+                                        }`}
                                       >
-                                        <Play className="h-3 w-3 fill-rose-200" />
-                                        {qa.mediaLabel ?? "Watch Preview"}
-                                      </a>
-                                    )}
-                                    {(activeReel.code === "DhNTbRlphxs" ||
-                                      activeReel.code === "DeT_Y1WvH-P") && (
-                                      <>
-                                        <button
-                                          type="button"
-                                          onClick={() => assignDraft(qa.id, "A")}
-                                          className={`rounded-lg border px-2.5 py-1 text-[10px] font-bold transition ${
-                                            draftPick[qa.id] === "A"
-                                              ? "border-amber-400 bg-amber-400 text-slate-950"
-                                              : "border-amber-400/30 text-amber-200 hover:bg-amber-500/20"
-                                          }`}
-                                        >
-                                          {draftPick[qa.id] === "A" ? "✓ Side A" : "+ Side A"}
-                                        </button>
-                                        <button
-                                          type="button"
-                                          onClick={() => assignDraft(qa.id, "B")}
-                                          className={`rounded-lg border px-2.5 py-1 text-[10px] font-bold transition ${
-                                            draftPick[qa.id] === "B"
-                                              ? "border-cyan-400 bg-cyan-400 text-slate-950"
-                                              : "border-cyan-400/30 text-cyan-200 hover:bg-cyan-500/20"
-                                          }`}
-                                        >
-                                          {draftPick[qa.id] === "B" ? "✓ Side B" : "+ Side B"}
-                                        </button>
-                                      </>
-                                    )}
-                                  </div>
-                                </div>
-
-                                <div className="flex items-center gap-1">
-                                  <button
-                                    type="button"
-                                    onClick={() => startEditQa(qa)}
-                                    aria-label="Edit item"
-                                    className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white"
-                                  >
-                                    <Edit3 className="h-3.5 w-3.5" />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => deleteQa(activeReel.id, qa.id)}
-                                    aria-label="Delete item"
-                                    className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-500/20 hover:text-rose-300"
-                                  >
-                                    <Trash2 className="h-3.5 w-3.5" />
-                                  </button>
+                                        {draftPick[qa.id] === "B" ? "✓ Side B" : "+ Side B"}
+                                      </button>
+                                    </>
+                                  )}
                                 </div>
                               </div>
-                            )}
-                          </div>
-                        );
-                      })
-                    )}
+                              <div className="flex shrink-0 items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => startEditQa(qa)}
+                                  className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white"
+                                >
+                                  <Edit3 className="h-3.5 w-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => deleteQa(activeReel.id, qa.id)}
+                                  className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-500/20 hover:text-rose-300"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 </section>
               </div>
             </div>
           </article>
         ) : (
-        <>
-        {/* Hero Banner */}
-        <section className="rounded-3xl border border-white/[0.08] bg-gradient-to-br from-white/[0.06] via-white/[0.02] to-transparent p-6 backdrop-blur-xl sm:p-8">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/10 px-3 py-1 text-[11px] font-semibold text-amber-200">
-                <Sparkles className="h-3.5 w-3.5" />
-                Telugu Batch Creator Vault • Saved Locally
-              </div>
-              <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
-                Pick a Reel. Grab the Props.{" "}
-                <span className="bg-gradient-to-r from-amber-300 via-rose-400 to-cyan-300 bg-clip-text text-transparent">
-                  Shoot the Madness.
-                </span>
-              </h1>
-              <p className="mt-3 text-sm leading-relaxed text-slate-300/90 sm:text-base">
-                Visual previews, reel language tags, stickered prop checklists, live-host Telugu
-                movie Q&amp;A banks, and a 34-second batch video template — tap any card to open
-                the full shoot guide &amp; live Instagram preview.
-              </p>
-            </div>
-
-            {/* Glass Bento Stat Chips */}
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:w-[440px] lg:grid-cols-2">
-              <div className="rounded-2xl border border-white/[0.08] bg-[#0d1222]/70 p-3.5">
-                <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
-                  <Film className="h-3.5 w-3.5 text-rose-400" /> Reels
-                </div>
-                <p className="mt-1 font-display text-2xl font-bold text-white">{reels.length}</p>
-              </div>
-              <div className="rounded-2xl border border-white/[0.08] bg-[#0d1222]/70 p-3.5">
-                <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
-                  <Clapperboard className="h-3.5 w-3.5 text-emerald-400" /> Games
-                </div>
-                <p className="mt-1 font-display text-2xl font-bold text-white">{playableCount}</p>
-              </div>
-              <div className="rounded-2xl border border-white/[0.08] bg-[#0d1222]/70 p-3.5">
-                <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
-                  <Sparkles className="h-3.5 w-3.5 text-amber-400" /> TFI Q&amp;As
-                </div>
-                <p className="mt-1 font-display text-2xl font-bold text-white">{totalQaCount}</p>
-              </div>
-              <div className="rounded-2xl border border-white/[0.08] bg-[#0d1222]/70 p-3.5">
-                <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
-                  <Layers className="h-3.5 w-3.5 text-cyan-400" /> Batch Shots
-                </div>
-                <p className="mt-1 font-display text-2xl font-bold text-white">
-                  {batchScenes.length}
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Main View Switcher */}
-        <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex rounded-full border border-white/10 bg-white/[0.04] p-1 backdrop-blur-md">
-            <button
-              onClick={() => setActiveTab("library")}
-              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition ${
-                activeTab === "library"
-                  ? "bg-white text-slate-950 shadow-sm"
-                  : "text-slate-300 hover:text-white"
-              }`}
-            >
-              <Film className="h-3.5 w-3.5" />
-              Reel Previews ({reels.length})
-            </button>
-            <button
-              onClick={() => setActiveTab("batch")}
-              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition ${
-                activeTab === "batch"
-                  ? "bg-white text-slate-950 shadow-sm"
-                  : "text-slate-300 hover:text-white"
-              }`}
-            >
-              <Clapperboard className="h-3.5 w-3.5" />
-              New Batch Video Template
-            </button>
-          </div>
-
-          <span className="text-xs text-slate-400">
-            Click any reel poster to inspect Q&amp;As, props &amp; IG embed
-          </span>
-        </div>
-
-        {activeTab === "library" ? (
-          <div className="mt-5">
-            {/* Search + Filters Glass Bar */}
-            <div className="space-y-3 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4 backdrop-blur-xl">
-              <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                <div className="relative w-full md:max-w-md">
-                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                  <input
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search movie (Baahubali, Pokiri), prop (bell, balloon), creator..."
-                    className="w-full rounded-xl border border-white/10 bg-[#0b0f1d] py-2.5 pl-10 pr-4 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-amber-400/60"
-                  />
-                </div>
-
-                {/* Language Filter Pills */}
-                <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] sm:flex-wrap sm:pb-0">
-                  <span className="mr-1 inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-slate-400">
-                    <Globe className="h-3.5 w-3.5" /> Language:
+          /* GALLERY / BATCH TEMPLATE VIEW */
+          <>
+            <section className="rounded-3xl border border-white/10 bg-[#0d1222]/90 p-5 sm:p-7">
+              <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+                <div className="max-w-2xl">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-500/10 px-3 py-1 text-[11px] font-semibold text-amber-200">
+                    <Sparkles className="h-3.5 w-3.5" />
+                    Telugu Batch Creator Vault
                   </span>
-                  {REEL_LANGUAGES.map((lang) => (
-                    <button
-                      type="button"
-                      key={lang}
-                      onClick={() => setLanguage(lang)}
-                      className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-semibold transition ${
-                        language === lang
-                          ? lang === "All"
-                            ? "border-white/40 bg-white text-slate-950"
-                            : LANG_STYLES[lang]
-                          : "border-white/10 bg-white/[0.03] text-slate-400 hover:border-white/25 hover:text-white"
-                      }`}
-                    >
-                      {lang}
-                    </button>
-                  ))}
+                  <h1 className="mt-3 font-display text-2xl font-bold text-white sm:text-4xl">
+                    Pick a Reel. Grab the Props.{" "}
+                    <span className="text-amber-300">Shoot the Madness.</span>
+                  </h1>
+                  <p className="mt-2 text-xs text-slate-300 sm:text-sm">
+                    Tap any card to open its full-page shoot guide, prop stickers, Host Mode
+                    timer/buzzer, and editable Telugu movie Q&amp;As.
+                  </p>
+                </div>
+                <div className="grid grid-cols-4 gap-2 lg:w-[400px] lg:grid-cols-2">
+                  <div className="rounded-xl border border-white/10 bg-[#070913] p-2.5 sm:p-3">
+                    <p className="flex items-center gap-1 text-[10px] text-slate-400">
+                      <Film className="h-3 w-3 text-rose-400" /> Reels
+                    </p>
+                    <p className="font-display text-lg font-bold sm:text-2xl">{reels.length}</p>
+                  </div>
+                  <div className="rounded-xl border border-white/10 bg-[#070913] p-2.5 sm:p-3">
+                    <p className="flex items-center gap-1 text-[10px] text-slate-400">
+                      <Clapperboard className="h-3 w-3 text-emerald-400" /> Games
+                    </p>
+                    <p className="font-display text-lg font-bold sm:text-2xl">{playableCount}</p>
+                  </div>
+                  <div className="rounded-xl border border-white/10 bg-[#070913] p-2.5 sm:p-3">
+                    <p className="flex items-center gap-1 text-[10px] text-slate-400">
+                      <Sparkles className="h-3 w-3 text-amber-400" /> Q&amp;As
+                    </p>
+                    <p className="font-display text-lg font-bold sm:text-2xl">{totalQaCount}</p>
+                  </div>
+                  <div className="rounded-xl border border-white/10 bg-[#070913] p-2.5 sm:p-3">
+                    <p className="flex items-center gap-1 text-[10px] text-slate-400">
+                      <Layers className="h-3 w-3 text-cyan-400" /> Shots
+                    </p>
+                    <p className="font-display text-lg font-bold sm:text-2xl">{batchScenes.length}</p>
+                  </div>
                 </div>
               </div>
+            </section>
 
-              {/* Category Pills + Zero-Props Quick Filter */}
-              <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto border-t border-white/[0.06] pt-3 pb-1 [scrollbar-width:none] sm:flex-wrap sm:pb-0">
-                <button
-                  type="button"
-                  onClick={() => setZeroPropsOnly((v) => !v)}
-                  className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-bold transition ${
-                    zeroPropsOnly
-                      ? "border-emerald-400/60 bg-emerald-500/20 text-emerald-200"
-                      : "border-emerald-400/25 bg-emerald-500/5 text-emerald-300/80 hover:bg-emerald-500/15"
-                  }`}
-                >
-                  ✨ Zero Props
-                </button>
-                {REEL_CATEGORIES.map((cat) => (
-                  <button
-                    type="button"
-                    key={cat}
-                    onClick={() => setCategory(cat)}
-                    className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium transition ${
-                      category === cat
-                        ? "border-cyan-400/50 bg-cyan-400/15 text-cyan-200"
-                        : "border-white/[0.08] bg-white/[0.02] text-slate-400 hover:border-white/20 hover:text-white"
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Poster Card Bento Grid */}
-            {filteredReels.length === 0 ? (
-              <div className="mt-8 rounded-3xl border border-dashed border-white/15 bg-white/[0.02] p-12 text-center text-sm text-slate-400">
-                No reels match your filters. Try clearing the search or switching language.
-              </div>
-            ) : (
-              <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
-                {filteredReels.map((r) => {
-                  const doneProps = r.propsNeeded.filter(
-                    (p) => checkedProps[`${r.id}::${p}`]
-                  ).length;
-                  const stickers = Array.from(
-                    new Set(r.propsNeeded.map((p) => getPropSticker(p)))
-                  ).slice(0, 5);
-
-                  return (
-                    <div
-                      key={r.id}
-                      onClick={() => openReelModal(r.id)}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") openReelModal(r.id);
-                      }}
-                      className="group relative flex cursor-pointer flex-col overflow-hidden rounded-3xl border border-white/[0.09] bg-[#0d1222]/85 text-left shadow-xl transition duration-200 hover:-translate-y-1 hover:border-amber-400/40 hover:shadow-amber-500/10"
-                    >
-                      {/* 9:14 Poster Preview */}
-                      <div className="relative aspect-[9/14] w-full overflow-hidden bg-slate-900">
-                        {r.previewImage ? (
-                          <img
-                            src={r.previewImage}
-                            alt={r.title}
-                            loading="lazy"
-                            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-rose-900/40 via-slate-900 to-cyan-900/40">
-                            <Film className="h-12 w-12 text-white/30" />
-                          </div>
-                        )}
-
-                        {/* Gradient Scrim */}
-                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#090d1a] via-[#090d1a]/30 to-[#090d1a]/50" />
-
-                        {/* Top Row Badges */}
-                        <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-black/65 px-2 text-[11px] font-bold text-white backdrop-blur-md">
-                              #{r.order}
-                            </span>
-                            <span
-                              className={`rounded-full border px-2 py-0.5 text-[10px] font-bold backdrop-blur-md ${LANG_STYLES[r.language]}`}
-                            >
-                              {r.language}
-                            </span>
-                          </div>
-                          <span className="inline-flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-[10px] font-semibold text-rose-300 backdrop-blur-md">
-                            <Heart className="h-2.5 w-2.5 fill-rose-400 text-rose-400" />
-                            {formatLikes(r.likes)}
-                          </span>
-                        </div>
-
-                        {/* Hover Play Cue */}
-                        <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition duration-300 group-hover:opacity-100">
-                          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/70 px-4 py-2 text-xs font-bold text-white backdrop-blur-md">
-                            <Play className="h-3.5 w-3.5 fill-white" />
-                            Open Guide
-                          </span>
-                        </div>
-
-                        {/* Bottom Overlay Meta */}
-                        <div className="absolute inset-x-3 bottom-3">
-                          <span
-                            className={`inline-block rounded-full border bg-gradient-to-r px-2.5 py-0.5 text-[10px] font-semibold backdrop-blur-md ${CAT_ACCENT[r.category]}`}
-                          >
-                            {r.category}
-                          </span>
-                          <h3 className="mt-2 font-display text-base font-bold leading-tight text-white">
-                            {r.title}
-                          </h3>
-                          <p className="mt-0.5 text-xs text-amber-200/85">
-                            {r.teluguTag}
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Footer Strip: Stickers + Stats */}
-                      <div className="flex flex-1 flex-col justify-between gap-2 p-2.5 sm:gap-2.5 sm:p-3.5">
-                        <div className="flex items-center justify-between gap-1.5">
-                          <div className="flex items-center gap-0.5 sm:gap-1">
-                            {stickers.slice(0, 4).map((st, idx) => (
-                              <span
-                                key={idx}
-                                className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-white/[0.08] bg-white/[0.04] text-xs sm:h-7 sm:w-7 sm:rounded-lg sm:text-sm"
-                              >
-                                {st}
-                              </span>
-                            ))}
-                          </div>
-                          <span className="shrink-0 text-[10px] font-medium text-emerald-300 sm:text-[11px]">
-                            {doneProps}/{r.propsNeeded.length}
-                          </span>
-                        </div>
-
-                        <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] text-slate-400 sm:text-[11px]">
-                          <span className="inline-flex items-center gap-1 truncate">
-                            <Users className="h-3 w-3 shrink-0" />
-                            <span className="truncate">{r.players}</span>
-                          </span>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              togglePlanned(r.id);
-                            }}
-                            className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold transition ${
-                              plannedIds.includes(r.id)
-                                ? "border-emerald-400/50 bg-emerald-500/20 text-emerald-200"
-                                : "border-white/10 bg-white/[0.04] text-slate-300 hover:border-emerald-400/40"
-                            }`}
-                          >
-                            {plannedIds.includes(r.id) ? "✓" : "+ Plan"}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        ) : (
-          /* Batch Video Template Tab */
-          <section className="mt-5 rounded-3xl border border-white/[0.09] bg-[#0d1222]/80 p-5 backdrop-blur-xl sm:p-8">
-            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/[0.08] pb-6">
-              <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-400/40 bg-violet-500/15 px-3 py-1 text-[11px] font-bold text-violet-200">
-                  🎬 Ready-to-Shoot Blueprint · ~34s Vertical 9:16
-                </span>
-                <h2 className="mt-3 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                  New Telugu Batch Video Template
-                </h2>
-                <p className="mt-1.5 max-w-2xl text-sm text-slate-300">
-                  Combines the highest-performing beats from your 15 reels: Balloon Jump fail hook
-                  (#04), Hostel Montage (#14), Heads-Up / Font Guess laughs (#07 &amp; #11), and
-                  the 2AM Blanket Drop (#13). Tap Edit on any shot to customize!
-                </p>
-              </div>
+            <div className="mt-5 inline-flex rounded-full border border-white/10 bg-[#0d1222] p-1">
               <button
-                onClick={copyBatchTemplate}
-                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-violet-400 to-cyan-400 px-5 py-2.5 text-xs font-bold text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:scale-[1.03]"
+                type="button"
+                onClick={() => setActiveTab("library")}
+                className={`rounded-full px-4 py-2 text-xs font-semibold ${
+                  activeTab === "library" ? "bg-white text-slate-950" : "text-slate-300"
+                }`}
               >
-                <Copy className="h-3.5 w-3.5" />
-                Copy Batch Script
+                Reel Previews ({reels.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("batch")}
+                className={`rounded-full px-4 py-2 text-xs font-semibold ${
+                  activeTab === "batch" ? "bg-white text-slate-950" : "text-slate-300"
+                }`}
+              >
+                Batch Template
               </button>
             </div>
 
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {batchScenes.map((scene, idx) => {
-                const isEditing = editingSceneId === scene.id && sceneDraft;
-                const propList = scene.props.split(",").map((p) => p.trim()).filter(Boolean);
-                return (
-                  <div
-                    key={scene.id}
-                    className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5 transition hover:border-white/20"
-                  >
-                    {isEditing ? (
-                      <div className="space-y-2.5">
-                        <div className="grid grid-cols-3 gap-2">
-                          <input
-                            value={sceneDraft.timeRange}
-                            onChange={(e) =>
-                              setSceneDraft({ ...sceneDraft, timeRange: e.target.value })
-                            }
-                            className="col-span-1 rounded-lg border border-white/15 bg-[#0b0f1d] px-2.5 py-1.5 text-xs text-white outline-none focus:border-cyan-400"
-                          />
-                          <input
-                            value={sceneDraft.title}
-                            onChange={(e) =>
-                              setSceneDraft({ ...sceneDraft, title: e.target.value })
-                            }
-                            className="col-span-2 rounded-lg border border-white/15 bg-[#0b0f1d] px-2.5 py-1.5 text-xs text-white outline-none focus:border-cyan-400"
-                          />
-                        </div>
-                        <textarea
-                          rows={3}
-                          value={sceneDraft.visualAction}
-                          onChange={(e) =>
-                            setSceneDraft({ ...sceneDraft, visualAction: e.target.value })
-                          }
-                          className="w-full rounded-lg border border-white/15 bg-[#0b0f1d] px-2.5 py-1.5 text-xs text-white outline-none focus:border-cyan-400"
-                        />
-                        <input
-                          value={sceneDraft.audioCue}
-                          onChange={(e) =>
-                            setSceneDraft({ ...sceneDraft, audioCue: e.target.value })
-                          }
-                          placeholder="Audio cue"
-                          className="w-full rounded-lg border border-white/15 bg-[#0b0f1d] px-2.5 py-1.5 text-xs text-white outline-none focus:border-cyan-400"
-                        />
-                        <input
-                          value={sceneDraft.props}
-                          onChange={(e) =>
-                            setSceneDraft({ ...sceneDraft, props: e.target.value })
-                          }
-                          placeholder="Props needed"
-                          className="w-full rounded-lg border border-white/15 bg-[#0b0f1d] px-2.5 py-1.5 text-xs text-white outline-none focus:border-cyan-400"
-                        />
-                        <div className="flex justify-end gap-2">
-                          <button
-                            onClick={() => {
-                              setEditingSceneId(null);
-                              setSceneDraft(null);
-                            }}
-                            className="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-slate-400"
-                          >
-                            Cancel
-                          </button>
-                          <button
-                            onClick={saveBatchScene}
-                            className="rounded-lg bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-slate-950"
-                          >
-                            Save Shot
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <>
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="inline-flex h-7 w-7 items-center justify-center rounded-xl bg-gradient-to-br from-rose-500 to-amber-400 text-xs font-black text-slate-950">
-                              {idx + 1}
-                            </span>
-                            <span className="rounded-full border border-cyan-400/30 bg-cyan-500/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-cyan-200">
-                              {scene.timeRange}
-                            </span>
-                            <span className="text-[11px] text-slate-400">
-                              {scene.inspirationRef}
+            {activeTab === "library" ? (
+              <div className="mt-4">
+                <div className="space-y-3 rounded-2xl border border-white/10 bg-[#0d1222] p-3.5 sm:p-4">
+                  <div className="relative">
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <input
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      placeholder="Search movie, game, prop, creator..."
+                      className="w-full rounded-xl border border-white/10 bg-[#070913] py-2 pl-9 pr-3 text-sm text-white placeholder:text-slate-500 outline-none focus:border-amber-400/60"
+                    />
+                  </div>
+                  <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] sm:flex-wrap sm:pb-0">
+                    <span className="mr-1 inline-flex shrink-0 items-center gap-1 text-[11px] text-slate-400">
+                      <Globe className="h-3.5 w-3.5" />
+                    </span>
+                    {REEL_LANGUAGES.map((lang) => (
+                      <button
+                        type="button"
+                        key={lang}
+                        onClick={() => setLanguage(lang)}
+                        className={`shrink-0 rounded-full border px-3 py-1 text-[11px] font-semibold ${
+                          language === lang
+                            ? lang === "All"
+                              ? "border-white bg-white text-slate-950"
+                              : LANG_STYLES[lang]
+                            : "border-white/10 text-slate-400"
+                        }`}
+                      >
+                        {lang}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto border-t border-white/10 pt-2.5 pb-1 [scrollbar-width:none] sm:flex-wrap sm:pb-0">
+                    <button
+                      type="button"
+                      onClick={() => setZeroPropsOnly((v) => !v)}
+                      className={`shrink-0 rounded-full border px-3 py-1 text-[11px] font-bold ${
+                        zeroPropsOnly
+                          ? "border-emerald-400 bg-emerald-500/20 text-emerald-200"
+                          : "border-emerald-400/30 text-emerald-300"
+                      }`}
+                    >
+                      ✨ Zero Props
+                    </button>
+                    {REEL_CATEGORIES.map((cat) => (
+                      <button
+                        type="button"
+                        key={cat}
+                        onClick={() => setCategory(cat)}
+                        className={`shrink-0 rounded-full border px-3 py-1 text-[11px] font-medium ${
+                          category === cat
+                            ? "border-cyan-400 bg-cyan-400/15 text-cyan-200"
+                            : "border-white/10 text-slate-400"
+                        }`}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 2-Column Mobile / 4-Column Desktop Poster Grid */}
+                <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+                  {filteredReels.map((r) => {
+                    const doneProps = r.propsNeeded.filter(
+                      (p) => checkedProps[`${r.id}::${p}`]
+                    ).length;
+                    const stickers = Array.from(
+                      new Set(r.propsNeeded.map((p) => getPropSticker(p)))
+                    ).slice(0, 4);
+                    return (
+                      <div
+                        key={r.id}
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => openReelPage(r.id)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") openReelPage(r.id);
+                        }}
+                        className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0d1222] text-left transition hover:border-amber-400/50 sm:rounded-3xl"
+                      >
+                        <div className="relative aspect-[9/14] w-full overflow-hidden bg-slate-900">
+                          {r.previewImage ? (
+                            <img
+                              src={r.previewImage}
+                              alt={r.title}
+                              loading="lazy"
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-full items-center justify-center">
+                              <Film className="h-10 w-10 text-white/30" />
+                            </div>
+                          )}
+                          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#090d1a] via-[#090d1a]/25 to-[#090d1a]/50" />
+                          <div className="absolute inset-x-2 top-2 flex items-start justify-between gap-1 sm:inset-x-3 sm:top-3">
+                            <div className="flex flex-wrap gap-1">
+                              <span className="rounded-full bg-black/75 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                                #{r.order}
+                              </span>
+                              <span
+                                className={`rounded-full border px-1.5 py-0.5 text-[9px] font-bold sm:text-[10px] ${LANG_STYLES[r.language]}`}
+                              >
+                                {r.language}
+                              </span>
+                            </div>
+                            <span className="rounded-full bg-black/75 px-1.5 py-0.5 text-[9px] font-semibold text-rose-300 sm:text-[10px]">
+                              ♥ {formatLikes(r.likes)}
                             </span>
                           </div>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              setEditingSceneId(scene.id);
-                              setSceneDraft({ ...scene });
-                            }}
-                            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white"
-                          >
-                            <Edit3 className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                        <h3 className="mt-3 font-display text-base font-bold text-white">
-                          {scene.title}
-                        </h3>
-                        <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
-                          {scene.visualAction}
-                        </p>
-                        <div className="mt-3 flex flex-wrap gap-1.5">
-                          {propList.map((p, i) => (
+                          <div className="absolute inset-x-2 bottom-2 sm:inset-x-3 sm:bottom-3">
                             <span
-                              key={i}
-                              className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] text-slate-200"
+                              className={`inline-block rounded-full border px-2 py-0.5 text-[9px] font-semibold sm:text-[10px] ${CAT_ACCENT[r.category]}`}
                             >
-                              <span>{getPropSticker(p)}</span>
-                              {p}
+                              {r.category}
                             </span>
-                          ))}
+                            <h3 className="mt-1.5 font-display text-xs font-bold leading-tight text-white sm:text-sm">
+                              {r.title}
+                            </h3>
+                            <p className="mt-0.5 hidden text-[11px] text-amber-200/85 sm:block">
+                              {r.teluguTag}
+                            </p>
+                          </div>
                         </div>
-                        <p className="mt-3 text-[11px] text-slate-400">
-                          <span className="font-semibold text-amber-300">🎵 Audio:</span>{" "}
-                          {scene.audioCue}
-                        </p>
-                      </>
-                    )}
+
+                        <div className="flex flex-1 flex-col justify-between gap-2 p-2.5 sm:p-3.5">
+                          <div className="flex items-center justify-between">
+                            <div className="flex gap-1">
+                              {stickers.map((st, i) => (
+                                <span
+                                  key={i}
+                                  className="grid h-6 w-6 place-items-center rounded-md bg-white/5 text-xs sm:h-7 sm:w-7 sm:text-sm"
+                                >
+                                  {st}
+                                </span>
+                              ))}
+                            </div>
+                            <span className="text-[10px] font-medium text-emerald-300">
+                              {doneProps}/{r.propsNeeded.length}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between text-[10px] text-slate-400">
+                            <span className="truncate">{r.players}</span>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                togglePlanned(r.id);
+                              }}
+                              className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                                plannedIds.includes(r.id)
+                                  ? "border-emerald-400/50 bg-emerald-500/20 text-emerald-200"
+                                  : "border-white/15 bg-white/5 text-slate-300"
+                              }`}
+                            >
+                              {plannedIds.includes(r.id) ? "✓" : "+ Plan"}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : (
+              <section className="mt-4 rounded-3xl border border-white/10 bg-[#0d1222] p-5 sm:p-7">
+                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/10 pb-5">
+                  <div>
+                    <h2 className="font-display text-xl font-bold text-white sm:text-2xl">
+                      New Telugu Batch Video Template (~34s)
+                    </h2>
+                    <p className="mt-1 text-xs text-slate-300">
+                      Combines Balloon Jump (#04), Hostel Montage (#14), Heads-Up/Font (#07 &amp;
+                      #11), and 2AM Blanket Drop (#13).
+                    </p>
                   </div>
-                );
-              })}
-            </div>
-          </section>
-        )}
-        </>
+                  <button
+                    type="button"
+                    onClick={copyBatchTemplate}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-cyan-400 px-4 py-2 text-xs font-bold text-slate-950"
+                  >
+                    <Copy className="h-3.5 w-3.5" /> Copy Script
+                  </button>
+                </div>
+                <div className="mt-5 grid gap-4 md:grid-cols-2">
+                  {batchScenes.map((scene, idx) => {
+                    const isEditing = editingSceneId === scene.id && sceneDraft;
+                    return (
+                      <div
+                        key={scene.id}
+                        className="rounded-2xl border border-white/10 bg-[#070913] p-4"
+                      >
+                        {isEditing ? (
+                          <div className="space-y-2">
+                            <input
+                              value={sceneDraft.timeRange}
+                              onChange={(e) =>
+                                setSceneDraft({ ...sceneDraft, timeRange: e.target.value })
+                              }
+                              className="w-full rounded-lg border border-white/15 bg-[#0d1222] px-3 py-1.5 text-xs text-white"
+                            />
+                            <input
+                              value={sceneDraft.title}
+                              onChange={(e) =>
+                                setSceneDraft({ ...sceneDraft, title: e.target.value })
+                              }
+                              className="w-full rounded-lg border border-white/15 bg-[#0d1222] px-3 py-1.5 text-xs text-white"
+                            />
+                            <textarea
+                              rows={2}
+                              value={sceneDraft.visualAction}
+                              onChange={(e) =>
+                                setSceneDraft({ ...sceneDraft, visualAction: e.target.value })
+                              }
+                              className="w-full rounded-lg border border-white/15 bg-[#0d1222] px-3 py-1.5 text-xs text-white"
+                            />
+                            <div className="flex justify-end gap-2">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingSceneId(null);
+                                  setSceneDraft(null);
+                                }}
+                                className="rounded-lg border border-white/15 px-3 py-1 text-xs text-slate-300"
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                type="button"
+                                onClick={saveBatchScene}
+                                className="rounded-lg bg-emerald-500 px-3 py-1 text-xs font-bold text-slate-950"
+                              >
+                                Save
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <>
+                            <div className="flex items-center justify-between">
+                              <span className="rounded-full bg-cyan-500/15 px-2.5 py-0.5 font-mono text-[11px] font-bold text-cyan-200">
+                                {idx + 1}. {scene.timeRange}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingSceneId(scene.id);
+                                  setSceneDraft({ ...scene });
+                                }}
+                                className="rounded-lg p-1 text-slate-400 hover:text-white"
+                              >
+                                <Edit3 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                            <h3 className="mt-2 font-display text-sm font-bold text-white">
+                              {scene.title}
+                            </h3>
+                            <p className="mt-1 text-xs text-slate-300">{scene.visualAction}</p>
+                            <p className="mt-2 text-[11px] text-amber-200/80">
+                              🎵 {scene.audioCue}
+                            </p>
+                          </>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+          </>
         )}
       </main>
 
-      {/* Add Reel Modal */}
-      <AnimatePresence>
-        {addReelOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
-          >
-            <motion.form
-              initial={{ scale: 0.96, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.96, opacity: 0 }}
-              onSubmit={handleAddReel}
-              className="w-full max-w-lg rounded-3xl border border-white/15 bg-[#0d1222] p-6 shadow-2xl"
-            >
-              <div className="flex items-center justify-between">
-                <h2 className="font-display text-lg font-bold text-white">
-                  Add New Instagram Reel
-                </h2>
-                <button
-                  type="button"
-                  onClick={() => setAddReelOpen(false)}
-                  className="rounded-full p-1 text-slate-400 hover:bg-white/10 hover:text-white"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-              <div className="mt-4 space-y-3">
-                <input
-                  required
-                  value={newReelForm.title}
-                  onChange={(e) => setNewReelForm({ ...newReelForm, title: e.target.value })}
-                  placeholder="Game / Reel Title"
-                  className="w-full rounded-xl border border-white/15 bg-[#070913] px-3 py-2 text-sm text-white outline-none focus:border-amber-400"
-                />
-                <input
-                  required
-                  value={newReelForm.url}
-                  onChange={(e) => setNewReelForm({ ...newReelForm, url: e.target.value })}
-                  placeholder="Instagram URL (https://www.instagram.com/p/...)"
-                  className="w-full rounded-xl border border-white/15 bg-[#070913] px-3 py-2 text-sm text-white outline-none focus:border-amber-400"
-                />
-                <div className="grid grid-cols-2 gap-3">
-                  <select
-                    value={newReelForm.language}
-                    onChange={(e) =>
-                      setNewReelForm({
-                        ...newReelForm,
-                        language: e.target.value as ReelLanguage,
-                      })
-                    }
-                    className="rounded-xl border border-white/15 bg-[#070913] px-3 py-2 text-sm text-white outline-none focus:border-amber-400"
-                  >
-                    {REEL_LANGUAGES.filter((l) => l !== "All").map((l) => (
-                      <option key={l} value={l}>
-                        {l}
-                      </option>
-                    ))}
-                  </select>
-                  <select
-                    value={newReelForm.category}
-                    onChange={(e) =>
-                      setNewReelForm({
-                        ...newReelForm,
-                        category: e.target.value as ReelCategory,
-                      })
-                    }
-                    className="rounded-xl border border-white/15 bg-[#070913] px-3 py-2 text-sm text-white outline-none focus:border-amber-400"
-                  >
-                    {REEL_CATEGORIES.filter((c) => c !== "All").map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <input
-                    value={newReelForm.players}
-                    onChange={(e) =>
-                      setNewReelForm({ ...newReelForm, players: e.target.value })
-                    }
-                    placeholder="Players (e.g., 2–4 Friends)"
-                    className="rounded-xl border border-white/15 bg-[#070913] px-3 py-2 text-sm text-white outline-none focus:border-amber-400"
-                  />
-                  <input
-                    value={newReelForm.creator}
-                    onChange={(e) =>
-                      setNewReelForm({ ...newReelForm, creator: e.target.value })
-                    }
-                    placeholder="Creator name"
-                    className="rounded-xl border border-white/15 bg-[#070913] px-3 py-2 text-sm text-white outline-none focus:border-amber-400"
-                  />
-                </div>
-                <input
-                  value={newReelForm.propsText}
-                  onChange={(e) =>
-                    setNewReelForm({ ...newReelForm, propsText: e.target.value })
-                  }
-                  placeholder="Props (comma separated: bell, balloons, snacks...)"
-                  className="w-full rounded-xl border border-white/15 bg-[#070913] px-3 py-2 text-sm text-white outline-none focus:border-amber-400"
-                />
-                <textarea
-                  rows={2}
-                  value={newReelForm.summary}
-                  onChange={(e) =>
-                    setNewReelForm({ ...newReelForm, summary: e.target.value })
-                  }
-                  placeholder="Short rules / description"
-                  className="w-full rounded-xl border border-white/15 bg-[#070913] px-3 py-2 text-sm text-white outline-none focus:border-amber-400"
-                />
-              </div>
-              <div className="mt-5 flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setAddReelOpen(false)}
-                  className="rounded-full border border-white/15 px-4 py-2 text-xs text-slate-300"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="rounded-full bg-gradient-to-r from-rose-500 to-amber-400 px-5 py-2 text-xs font-bold text-slate-950"
-                >
-                  Save Reel
-                </button>
-              </div>
-            </motion.form>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Master Shopping List Drawer */}
-      <AnimatePresence>
-        {shoppingOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setShoppingOpen(false)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
-          >
-            <motion.div
-              initial={{ scale: 0.96, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.96, opacity: 0 }}
-              onClick={(e) => e.stopPropagation()}
-              className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-emerald-400/30 bg-[#0d1222] p-6 shadow-2xl"
-            >
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="font-display text-lg font-bold text-white">
-                    🛒 Batch Shopping List
-                  </h2>
-                  <p className="text-xs text-slate-400">
-                    {plannedIds.length} game(s) selected · Tap + Plan on any card
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShoppingOpen(false)}
-                  className="rounded-full p-1 text-slate-400 hover:bg-white/10 hover:text-white"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-              {masterShoppingList.length === 0 ? (
-                <p className="mt-5 rounded-2xl border border-dashed border-white/15 p-6 text-center text-xs text-slate-400">
-                  No props needed or no games planned yet. Click &ldquo;+ Plan&rdquo; on any
-                  reel card to auto-build your combined shopping list!
-                </p>
-              ) : (
-                <div className="mt-4 space-y-2">
-                  {masterShoppingList.map((item) => (
-                    <div
-                      key={item.prop}
-                      className="flex items-center justify-between rounded-xl border border-white/10 bg-[#070913] px-3 py-2.5 text-xs"
-                    >
-                      <span className="flex items-center gap-2.5 text-slate-100">
-                        <span className="text-base">{item.sticker}</span>
-                        {item.prop}
-                      </span>
-                      <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-slate-300">
-                        ×{item.count}
-                      </span>
-                    </div>
-                  ))}
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      const txt = masterShoppingList
-                        .map((i) => `${i.sticker} ${i.prop}`)
-                        .join("\n");
-                      await navigator.clipboard.writeText(`BATCH SHOPPING LIST:\n${txt}`);
-                      showToast("Shopping list copied!");
-                    }}
-                    className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-emerald-500 py-2.5 text-xs font-bold text-slate-950"
-                  >
-                    <Copy className="h-3.5 w-3.5" /> Copy for WhatsApp
-                  </button>
-                </div>
-              )}
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Random Game Spinner Modal */}
-      <AnimatePresence>
-        {spinOpen && spinPick && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setSpinOpen(false)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
-          >
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-sm rounded-3xl border border-violet-400/40 bg-[#0d1222] p-6 text-center shadow-2xl"
-            >
-              <p className="text-xs font-bold uppercase tracking-wider text-violet-300">
-                {spinning ? "🎲 Spinning..." : "🎉 Tonight's Game Pick!"}
-              </p>
-              {spinPick.previewImage && (
-                <img
-                  src={spinPick.previewImage}
-                  alt={spinPick.title}
-                  className={`mx-auto mt-4 h-56 w-40 rounded-2xl object-cover shadow-lg ${
-                    spinning ? "blur-[2px] opacity-80" : ""
-                  }`}
-                />
-              )}
-              <h3 className="mt-4 font-display text-lg font-bold text-white">
-                {spinPick.title}
-              </h3>
-              <p className="text-xs text-amber-200/80">{spinPick.teluguTag}</p>
-              <div className="mt-5 flex justify-center gap-2">
-                <button
-                  type="button"
-                  onClick={runSpinner}
-                  className="rounded-full border border-white/15 px-4 py-2 text-xs font-semibold text-white hover:bg-white/10"
-                >
-                  🎲 Spin Again
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSpinOpen(false);
-                    openReelModal(spinPick.id);
-                  }}
-                  className="rounded-full bg-gradient-to-r from-rose-500 to-amber-400 px-5 py-2 text-xs font-bold text-slate-950"
-                >
-                  Open Guide
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Toast */}
-      <AnimatePresence>
-        {toast && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
-            className="fixed bottom-5 right-5 z-50 rounded-full border border-emerald-400/40 bg-[#0d1222]/95 px-4 py-2 text-xs font-semibold text-emerald-300 shadow-2xl backdrop-blur-md"
-          >
-            {toast}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {toast && (
+        <div className="fixed bottom-5 right-5 z-50 rounded-full border border-emerald-400/40 bg-[#0d1222] px-4 py-2 text-xs font-bold text-emerald-300 shadow-lg">
+          {toast}
+        </div>
+      )}
     </div>
   );
 }
