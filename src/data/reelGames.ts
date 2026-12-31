@@ -7,6 +7,13 @@ export type ReelCategory =
   | "Batch Template"
   | "Editing Ref";
 
+export type ReelLanguage =
+  | "Telugu"
+  | "Tamil"
+  | "Hindi"
+  | "English"
+  | "Visual";
+
 export interface QAItem {
   id: string;
   question: string;
@@ -19,6 +26,8 @@ export interface ReelGame {
   order: number;
   code: string;
   url: string;
+  previewImage?: string;
+  language: ReelLanguage;
   creator: string;
   durationSec: number;
   likes: number;
@@ -55,6 +64,8 @@ export const INITIAL_REEL_GAMES: ReelGame[] = [
     order: 1,
     code: "DhDCz3fSUjT",
     url: "https://www.instagram.com/p/DhDCz3fSUjT/",
+    previewImage: "/reels/DhDCz3fSUjT.jpg",
+    language: "Tamil",
     creator: "Karuppu Challenges",
     durationSec: 118,
     likes: 91640,
@@ -103,6 +114,8 @@ export const INITIAL_REEL_GAMES: ReelGame[] = [
     order: 2,
     code: "DhIc82vh78G",
     url: "https://www.instagram.com/p/DhIc82vh78G/",
+    previewImage: "/reels/DhIc82vh78G.jpg",
+    language: "Telugu",
     creator: "bhaskarandfamily",
     durationSec: 172,
     likes: 33152,
@@ -152,6 +165,8 @@ export const INITIAL_REEL_GAMES: ReelGame[] = [
     order: 3,
     code: "DfhSDwwBCBf",
     url: "https://www.instagram.com/p/DfhSDwwBCBf/",
+    previewImage: "/reels/DfhSDwwBCBf.jpg",
+    language: "English",
     creator: "Funtastic",
     durationSec: 133,
     likes: 41454,
@@ -198,6 +213,8 @@ export const INITIAL_REEL_GAMES: ReelGame[] = [
     order: 4,
     code: "Da5aITCiY2G",
     url: "https://www.instagram.com/p/Da5aITCiY2G/",
+    previewImage: "/reels/Da5aITCiY2G.jpg",
+    language: "Visual",
     creator: "Flash&Titan",
     durationSec: 42,
     likes: 27476,
@@ -243,6 +260,8 @@ export const INITIAL_REEL_GAMES: ReelGame[] = [
     order: 5,
     code: "DhNTbRlphxs",
     url: "https://www.instagram.com/p/DhNTbRlphxs/",
+    previewImage: "/reels/DhNTbRlphxs.jpg",
+    language: "English",
     creator: "Akshay (cric_ceo)",
     durationSec: 166,
     likes: 150121,
@@ -289,6 +308,8 @@ export const INITIAL_REEL_GAMES: ReelGame[] = [
     order: 6,
     code: "Dfoto6mNdS9",
     url: "https://www.instagram.com/p/Dfoto6mNdS9/",
+    previewImage: "/reels/Dfoto6mNdS9.jpg",
+    language: "Telugu",
     creator: "Rithvik (slam.book.in)",
     durationSec: 150,
     likes: 9367,
@@ -334,6 +355,8 @@ export const INITIAL_REEL_GAMES: ReelGame[] = [
     order: 7,
     code: "Dgz1fhuRCHX",
     url: "https://www.instagram.com/p/Dgz1fhuRCHX/",
+    previewImage: "/reels/Dgz1fhuRCHX.jpg",
+    language: "Hindi",
     creator: "Three Brothers",
     durationSec: 122,
     likes: 312374,
@@ -382,6 +405,8 @@ export const INITIAL_REEL_GAMES: ReelGame[] = [
     order: 8,
     code: "DeT_Y1WvH-P",
     url: "https://www.instagram.com/p/DeT_Y1WvH-P/",
+    previewImage: "/reels/DeT_Y1WvH-P.jpg",
+    language: "Telugu",
     creator: "PRAKASH",
     durationSec: 112,
     likes: 87783,
@@ -430,6 +455,8 @@ export const INITIAL_REEL_GAMES: ReelGame[] = [
     order: 9,
     code: "DhNq8UThmgK",
     url: "https://www.instagram.com/p/DhNq8UThmgK/",
+    previewImage: "/reels/DhNq8UThmgK.jpg",
+    language: "Telugu",
     creator: "bhaskarandfamily",
     durationSec: 167,
     likes: 29995,
@@ -476,6 +503,8 @@ export const INITIAL_REEL_GAMES: ReelGame[] = [
     order: 10,
     code: "DfjiMajt_oI",
     url: "https://www.instagram.com/p/DfjiMajt_oI/",
+    previewImage: "/reels/DfjiMajt_oI.jpg",
+    language: "Telugu",
     creator: "Rithvik (slam.book.in)",
     durationSec: 132,
     likes: 32789,
@@ -522,6 +551,8 @@ export const INITIAL_REEL_GAMES: ReelGame[] = [
     order: 11,
     code: "DhC-h52Re4C",
     url: "https://www.instagram.com/p/DhC-h52Re4C/",
+    previewImage: "/reels/DhC-h52Re4C.jpg",
+    language: "Telugu",
     creator: "Sodhi Squad",
     durationSec: 70,
     likes: 19583,
@@ -567,6 +598,8 @@ export const INITIAL_REEL_GAMES: ReelGame[] = [
     order: 12,
     code: "Df3cEp1JHWI",
     url: "https://www.instagram.com/p/Df3cEp1JHWI/",
+    previewImage: "/reels/Df3cEp1JHWI.jpg",
+    language: "Telugu",
     creator: "Tejasree",
     durationSec: 46,
     likes: 5538,
@@ -611,6 +644,8 @@ export const INITIAL_REEL_GAMES: ReelGame[] = [
     order: 13,
     code: "DdiS09LO_z0",
     url: "https://www.instagram.com/p/DdiS09LO_z0/",
+    previewImage: "/reels/DdiS09LO_z0.jpg",
+    language: "Telugu",
     creator: "varsha.dances",
     durationSec: 15,
     likes: 72613,
@@ -652,6 +687,8 @@ export const INITIAL_REEL_GAMES: ReelGame[] = [
     order: 14,
     code: "DfeEuXYI6Rt",
     url: "https://www.instagram.com/p/DfeEuXYI6Rt/",
+    previewImage: "/reels/DfeEuXYI6Rt.jpg",
+    language: "Telugu",
     creator: "AGNEYA'26",
     durationSec: 32,
     likes: 53379,
@@ -694,6 +731,8 @@ export const INITIAL_REEL_GAMES: ReelGame[] = [
     order: 15,
     code: "Dg-EQ6dA9qZ",
     url: "https://www.instagram.com/p/Dg-EQ6dA9qZ/",
+    previewImage: "/reels/Dg-EQ6dA9qZ.jpg",
+    language: "Hindi",
     creator: "Sevaki",
     durationSec: 27,
     likes: 422,
@@ -804,3 +843,38 @@ export const REEL_CATEGORIES: ("All" | ReelCategory)[] = [
   "Batch Template",
   "Editing Ref",
 ];
+
+export const REEL_LANGUAGES: ("All" | ReelLanguage)[] = [
+  "All",
+  "Telugu",
+  "Tamil",
+  "Hindi",
+  "English",
+  "Visual",
+];
+
+export function getPropSticker(prop: string): string {
+  const p = prop.toLowerCase();
+  if (p.includes("bell") || p.includes("buzzer")) return "🔔";
+  if (p.includes("balloon")) return "🎈";
+  if (p.includes("speaker")) return "🔊";
+  if (p.includes("earphone") || p.includes("headphone")) return "🎧";
+  if (p.includes("mic")) return "🎤";
+  if (p.includes("smart tv") || p.includes("tv")) return "📺";
+  if (p.includes("snack") || p.includes("burger") || p.includes("samosa")) return "🍿";
+  if (p.includes("sunglass") || p.includes("glass")) return "🕶️";
+  if (p.includes("blanket") || p.includes("bedsheet") || p.includes("dupatta") || p.includes("shawl") || p.includes("towel") || p.includes("lungi")) return "🧣";
+  if (p.includes("rgb") || p.includes("led") || p.includes("light") || p.includes("disco")) return "💡";
+  if (p.includes("tape") || p.includes("chalk") || p.includes("lane")) return "📏";
+  if (p.includes("sofa") || p.includes("chair") || p.includes("stool") || p.includes("table") || p.includes("desk")) return "🪑";
+  if (p.includes("tripod") || p.includes("stand")) return "📷";
+  if (p.includes("poster") || p.includes("png") || p.includes("card") || p.includes("cutout") || p.includes("overlay") || p.includes("graphic") || p.includes("lyric") || p.includes("font")) return "🖼️";
+  if (p.includes("phone") || p.includes("tablet")) return "📱";
+  if (p.includes("music") || p.includes("playlist") || p.includes("bgm") || p.includes("audio")) return "🎵";
+  if (p.includes("terrace") || p.includes("floor") || p.includes("room") || p.includes("wall") || p.includes("background")) return "🏠";
+  if (p.includes("zero") || p.includes("none")) return "✨";
+  if (p.includes("capcut") || p.includes("template")) return "✂️";
+  if (p.includes("meme") || p.includes("sound")) return "😂";
+  if (p.includes("cafe") || p.includes("coffee")) return "☕";
+  return "🎒";
+}
