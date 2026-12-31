@@ -208,19 +208,30 @@ function ReelGameLab() {
     } catch {}
   }, [checkedProps, hydrated]);
 
-  // Close modal on Escape
+  // Close modal on Escape & safely lock/unlock scroll
   useEffect(() => {
-    if (!modalReelId) return;
+    if (!modalReelId && !shoppingOpen && !spinOpen && !addReelOpen) {
+      document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
+      return;
+    }
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setModalReelId(null);
+      if (e.key === "Escape") {
+        setModalReelId(null);
+        setShoppingOpen(false);
+        setSpinOpen(false);
+        setAddReelOpen(false);
+      }
     };
     window.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
     return () => {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
     };
-  }, [modalReelId]);
+  }, [modalReelId, shoppingOpen, spinOpen, addReelOpen]);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -515,7 +526,7 @@ function ReelGameLab() {
   };
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-[#070913] text-slate-100">
+    <div className="relative min-h-[100dvh] w-full bg-[#070913] text-slate-100">
       {/* Ambient Aurora Backdrop */}
       <div className="pointer-events-none fixed inset-0 -z-0 overflow-hidden">
         <div className="absolute -left-32 -top-32 h-[420px] w-[420px] rounded-full bg-rose-500/15 blur-[120px]" />
@@ -687,15 +698,16 @@ function ReelGameLab() {
                 </div>
 
                 {/* Language Filter Pills */}
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400">
+                <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] sm:flex-wrap sm:pb-0">
+                  <span className="mr-1 inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-slate-400">
                     <Globe className="h-3.5 w-3.5" /> Language:
                   </span>
                   {REEL_LANGUAGES.map((lang) => (
                     <button
+                      type="button"
                       key={lang}
                       onClick={() => setLanguage(lang)}
-                      className={`rounded-full border px-3 py-1 text-[11px] font-semibold transition ${
+                      className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-semibold transition ${
                         language === lang
                           ? lang === "All"
                             ? "border-white/40 bg-white text-slate-950"
@@ -710,11 +722,11 @@ function ReelGameLab() {
               </div>
 
               {/* Category Pills + Zero-Props Quick Filter */}
-              <div className="flex flex-wrap items-center gap-1.5 border-t border-white/[0.06] pt-3">
+              <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto border-t border-white/[0.06] pt-3 pb-1 [scrollbar-width:none] sm:flex-wrap sm:pb-0">
                 <button
                   type="button"
                   onClick={() => setZeroPropsOnly((v) => !v)}
-                  className={`rounded-full border px-3 py-1 text-[11px] font-bold transition ${
+                  className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-bold transition ${
                     zeroPropsOnly
                       ? "border-emerald-400/60 bg-emerald-500/20 text-emerald-200"
                       : "border-emerald-400/25 bg-emerald-500/5 text-emerald-300/80 hover:bg-emerald-500/15"
@@ -727,7 +739,7 @@ function ReelGameLab() {
                     type="button"
                     key={cat}
                     onClick={() => setCategory(cat)}
-                    className={`rounded-full border px-3 py-1 text-[11px] font-medium transition ${
+                    className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium transition ${
                       category === cat
                         ? "border-cyan-400/50 bg-cyan-400/15 text-cyan-200"
                         : "border-white/[0.08] bg-white/[0.02] text-slate-400 hover:border-white/20 hover:text-white"
@@ -745,7 +757,7 @@ function ReelGameLab() {
                 No reels match your filters. Try clearing the search or switching language.
               </div>
             ) : (
-              <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
                 {filteredReels.map((r) => {
                   const doneProps = r.propsNeeded.filter(
                     (p) => checkedProps[`${r.id}::${p}`]
@@ -826,27 +838,27 @@ function ReelGameLab() {
                       </div>
 
                       {/* Footer Strip: Stickers + Stats */}
-                      <div className="flex flex-1 flex-col justify-between gap-2.5 p-3.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-1">
-                            {stickers.map((st, idx) => (
+                      <div className="flex flex-1 flex-col justify-between gap-2 p-2.5 sm:gap-2.5 sm:p-3.5">
+                        <div className="flex items-center justify-between gap-1.5">
+                          <div className="flex items-center gap-0.5 sm:gap-1">
+                            {stickers.slice(0, 4).map((st, idx) => (
                               <span
                                 key={idx}
-                                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.04] text-sm"
+                                className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-white/[0.08] bg-white/[0.04] text-xs sm:h-7 sm:w-7 sm:rounded-lg sm:text-sm"
                               >
                                 {st}
                               </span>
                             ))}
                           </div>
-                          <span className="text-[11px] font-medium text-emerald-300">
+                          <span className="shrink-0 text-[10px] font-medium text-emerald-300 sm:text-[11px]">
                             {doneProps}/{r.propsNeeded.length}
                           </span>
                         </div>
 
-                        <div className="flex items-center justify-between text-[11px] text-slate-400">
-                          <span className="inline-flex items-center gap-1">
-                            <Users className="h-3 w-3" />
-                            {r.players}
+                        <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] text-slate-400 sm:text-[11px]">
+                          <span className="inline-flex items-center gap-1 truncate">
+                            <Users className="h-3 w-3 shrink-0" />
+                            <span className="truncate">{r.players}</span>
                           </span>
                           <button
                             type="button"
@@ -854,13 +866,13 @@ function ReelGameLab() {
                               e.stopPropagation();
                               togglePlanned(r.id);
                             }}
-                            className={`rounded-full border px-2 py-0.5 text-[10px] font-bold transition ${
+                            className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold transition ${
                               plannedIds.includes(r.id)
                                 ? "border-emerald-400/50 bg-emerald-500/20 text-emerald-200"
                                 : "border-white/10 bg-white/[0.04] text-slate-300 hover:border-emerald-400/40"
                             }`}
                           >
-                            {plannedIds.includes(r.id) ? "✓ In List" : "+ Plan"}
+                            {plannedIds.includes(r.id) ? "✓" : "+ Plan"}
                           </button>
                         </div>
                       </div>
@@ -1023,7 +1035,7 @@ function ReelGameLab() {
         )}
       </main>
 
-      {/* Spotlight Reel Inspector Modal */}
+      {/* Spotlight Reel Inspector Modal — Full-screen smooth sheet on mobile */}
       <AnimatePresence>
         {activeReel && (
           <motion.div
@@ -1031,26 +1043,49 @@ function ReelGameLab() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setModalReelId(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-md sm:p-6"
+            className="fixed inset-0 z-50 flex items-end justify-center bg-black/85 backdrop-blur-md sm:items-center sm:p-6"
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 16 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              transition={{ duration: 0.22 }}
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 24 }}
+              transition={{ duration: 0.2 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative max-h-[92vh] w-full max-w-6xl overflow-y-auto rounded-3xl border border-white/[0.12] bg-[#0a0f1e] shadow-2xl"
+              className="flex h-[100dvh] w-full max-w-6xl flex-col overflow-hidden bg-[#0a0f1e] shadow-2xl sm:h-auto sm:max-h-[92vh] sm:rounded-3xl sm:border sm:border-white/[0.12]"
             >
-              {/* Close Button */}
-              <button
-                onClick={() => setModalReelId(null)}
-                aria-label="Close reel guide"
-                className="sticky float-right right-4 top-4 z-20 mr-4 mt-4 grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-black/75 text-white backdrop-blur-md transition hover:bg-white hover:text-slate-950"
-              >
-                <X className="h-4 w-4" />
-              </button>
+              {/* Fixed Mobile-Friendly Top Bar (Never gets lost while scrolling!) */}
+              <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-[#0a0f1e]/95 px-4 py-3 backdrop-blur-md sm:px-6">
+                <div className="flex min-w-0 items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setModalReelId(null)}
+                    aria-label="Back to gallery"
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-white transition hover:bg-white hover:text-slate-950"
+                  >
+                    <ArrowLeft className="h-4 w-4" />
+                  </button>
+                  <div className="min-w-0">
+                    <p className="truncate font-display text-sm font-bold text-white">
+                      #{activeReel.order} {activeReel.title}
+                    </p>
+                    <p className="truncate text-[11px] text-amber-200/80">
+                      {activeReel.language} · {activeReel.category}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setModalReelId(null)}
+                  aria-label="Close reel guide"
+                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/15 bg-white/[0.06] text-white transition hover:bg-white hover:text-slate-950"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
 
-              <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-12">
+              {/* Dedicated Smooth Scroll Body */}
+              <div className="flex-1 overflow-y-auto overscroll-contain touch-pan-y [-webkit-overflow-scrolling:touch]">
+                <div className="grid gap-6 p-4 pb-16 sm:p-7 sm:pb-8 lg:grid-cols-12">
                 {/* Left Column: Real Preview + Toggleable IG Embed */}
                 <div className="lg:col-span-4">
                   <div className="overflow-hidden rounded-2xl border border-white/10 bg-black">
@@ -1566,6 +1601,7 @@ function ReelGameLab() {
                       )}
                     </div>
                   </section>
+                </div>
                 </div>
               </div>
             </motion.div>
