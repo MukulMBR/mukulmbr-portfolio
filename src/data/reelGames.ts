@@ -19,6 +19,10 @@ export interface QAItem {
   question: string;
   answer: string;
   clue?: string;
+  mediaUrl?: string;
+  mediaLabel?: string;
+  cost?: number;
+  group?: string;
 }
 
 export interface ReelGame {
@@ -151,13 +155,16 @@ export const INITIAL_REEL_GAMES: ReelGame[] = [
     twistIdea:
       "Replace ads with classic Telugu TV serial title cards or iconic Telugu movie ad placements/brands.",
     qaBank: [
-      { id: "r2-q1", question: "Pink splash bottle poured into a glass", answer: "Rose Milk / Rooh Afza / Rasna", clue: "Childhood summer drink ad" },
-      { id: "r2-q2", question: "Three women comparing sarees / brightness", answer: "Rin / Tide / Surf Excel", clue: "Classic 'Chamak' detergent ad" },
-      { id: "r2-q3", question: "Man daydreaming about a round white sweet/soap", answer: "Center Fresh / Mentos / Happydent", clue: "Iconic 2000s funny TVC" },
-      { id: "r2-q4", question: "Zoozoo characters playing games", answer: "Vodafone", clue: "IPL commercial break legend" },
-      { id: "r2-q5", question: "Boy giving a chocolate to a girl on a bus/train", answer: "Dairy Milk / 5 Star", clue: "Classic 'Kuch Meetha Ho Jaye'" },
-      { id: "r2-q6", question: "Nostalgic gold/jewellery Telugu festive ad", answer: "Lalithaa / Joyalukkas / CMR", clue: "Very famous in Telugu states" },
-      { id: "r2-q7", question: "School kid with a cool drink bottle cap", answer: "Thums Up / Frooti / Maaza", clue: "Summer vacation vibe" },
+      { id: "r2-q1", question: "Pink splash poured into a glass — nostalgic summer drink", answer: "Rooh Afza / Rasna", clue: "'I Love You Rasna!' iconic 90s kids ad", group: "Drinks", mediaLabel: "Watch Ad", mediaUrl: "https://www.youtube.com/results?search_query=old+rasna+ad+i+love+you+rasna+india" },
+      { id: "r2-q2", question: "Three women comparing saree brightness in a street", answer: "Rin (Chamak)", clue: "'Bhala uski kameez meri kameez se safed kaise!'", group: "Home Care", mediaLabel: "Watch Ad", mediaUrl: "https://www.youtube.com/results?search_query=old+tide+rin+safed+kameez+ad+india" },
+      { id: "r2-q3", question: "Man daydreams about a bulb turning on in his head", answer: "Mentos", clue: "'Dimag ki batti jala de!'", group: "Candy", mediaLabel: "Watch Ad", mediaUrl: "https://www.youtube.com/results?search_query=mentos+dimag+ki+batti+jala+de+old+ad" },
+      { id: "r2-q4", question: "Cute white egg-headed characters playing cricket", answer: "Vodafone Zoozoo", clue: "Legendary IPL commercial break icons", group: "Telecom", mediaLabel: "Watch Ad", mediaUrl: "https://www.youtube.com/results?search_query=vodafone+zoozoo+classic+ipl+ads" },
+      { id: "r2-q5", question: "Girl dances onto a cricket field with chocolate", answer: "Cadbury Dairy Milk", clue: "'Kuch Meetha Ho Jaye' classic stadium run", group: "Chocolate", mediaLabel: "Watch Ad", mediaUrl: "https://www.youtube.com/results?search_query=cadbury+dairy+milk+cricket+stadium+girl+dance+old+ad" },
+      { id: "r2-q6", question: "Two friends asking 'Suresh & Ramesh' at a bus stop", answer: "Cadbury 5 Star", clue: "Hilarious forgetful duo classic ad", group: "Chocolate", mediaLabel: "Watch Ad", mediaUrl: "https://www.youtube.com/results?search_query=cadbury+5+star+ramesh+suresh+old+ad" },
+      { id: "r2-q7", question: "Sparkling white smile in a palace lighting up chandeliers", answer: "Happydent White", clue: "One of the greatest Indian ads ever made", group: "Gum", mediaLabel: "Watch Ad", mediaUrl: "https://www.youtube.com/results?search_query=happydent+white+palace+classic+indian+ad" },
+      { id: "r2-q8", question: "Nostalgic family gold & silk saree Telugu festive TVC", answer: "Lalithaa Jewellery / CMR / KLM", clue: "Played on repeat during every Sankranthi & Diwali", group: "Telugu Classic", mediaLabel: "Watch Ad", mediaUrl: "https://www.youtube.com/results?search_query=old+telugu+jewellery+tv+commercial+lalithaa+cmr" },
+      { id: "r2-q9", question: "Little kid drinking mango juice & smiling 'Aam Sutram'", answer: "Slice / Maaza / Frooti", clue: "'Mango Frooti Fresh & Juicy!'", group: "Drinks", mediaLabel: "Watch Ad", mediaUrl: "https://www.youtube.com/results?search_query=old+frooti+mango+ad+india" },
+      { id: "r2-q10", question: "Boy washing uniform dirt after playing in mud", answer: "Surf Excel", clue: "'Daag Achhe Hain!'", group: "Home Care", mediaLabel: "Watch Ad", mediaUrl: "https://www.youtube.com/results?search_query=surf+excel+daag+achhe+hain+classic+ad" },
     ],
   },
   {
@@ -296,11 +303,30 @@ export const INITIAL_REEL_GAMES: ReelGame[] = [
     twistIdea:
       "Run a **TFI Dream Blockbuster Draft**: pick Hero, Heroine, Villain, Comedian, Music Director, Director — who builds the ₹1000 Cr movie?",
     qaBank: [
-      { id: "r5-q1", question: "Cricket Draft: Opening Batters Pool", answer: "Rohit Sharma, Virat Kohli, Abhishek Sharma, Virender Sehwag", clue: "Must pick 2 openers" },
-      { id: "r5-q2", question: "Cricket Draft: Finishers & All-Rounders", answer: "MS Dhoni, Hardik Pandya, Ravindra Jadeja, Yuvraj Singh", clue: "Lock your clutch finisher early!" },
-      { id: "r5-q3", question: "Cricket Draft: Bowlers Pool", answer: "Jasprit Bumrah, Bhuvneshwar Kumar, Arshdeep Singh, Yuzvendra Chahal", clue: "Bumrah usually goes #1 overall" },
-      { id: "r5-q4", question: "TFI Adaptation: Director Slot", answer: "SS Rajamouli, Trivikram, Sukumar, Sandeep Reddy Vanga", clue: "Huge comment debate guaranteed" },
-      { id: "r5-q5", question: "TFI Adaptation: Comedian Slot", answer: "Brahmanandam, Sunil, Ali, Vennela Kishore", clue: "Who steals the show?" },
+      { id: "r5-q1", question: "Rohit Sharma", answer: "Opener · All-Time Captain", clue: "Explosive powerplay & 2× ICC trophies", group: "Openers" },
+      { id: "r5-q2", question: "Virat Kohli", answer: "Opener / #3 · Chase Master", clue: "King of T20 World Cups", group: "Openers" },
+      { id: "r5-q3", question: "Abhishek Sharma", answer: "Opener · Latest 2025/26 Fire", clue: "Ultra-aggressive left-hand powerplay hitter", group: "Openers" },
+      { id: "r5-q4", question: "Yashasvi Jaiswal", answer: "Opener · Young Gun", clue: "Fearless left-hand stroke maker", group: "Openers" },
+      { id: "r5-q5", question: "Gautam Gambhir", answer: "Opener · 2007 Final Hero", clue: "Clutch big-match opener", group: "Openers" },
+      { id: "r5-q6", question: "Suryakumar Yadav (SKY)", answer: "Middle Order · Mr. 360", clue: "Latest T20I Captain & scoop specialist", group: "Middle Order" },
+      { id: "r5-q7", question: "Tilak Varma", answer: "Middle Order · Latest Star", clue: "Rising Telugu/Mumbai southpaw sensation", group: "Middle Order" },
+      { id: "r5-q8", question: "KL Rahul", answer: "WK / Top Order", clue: "Classy stroke play across formats", group: "Middle Order" },
+      { id: "r5-q9", question: "Suresh Raina", answer: "Middle Order · Mr. IPL", clue: "First Indian T20I centurion", group: "Middle Order" },
+      { id: "r5-q10", question: "MS Dhoni (WK/C)", answer: "Wicketkeeper / Finisher", clue: "Calmest closer & 2007 WT20 winner", group: "WK / Finishers" },
+      { id: "r5-q11", question: "Rishabh Pant (WK)", answer: "Wicketkeeper / X-Factor", clue: "Unorthodox left-hand match-winner", group: "WK / Finishers" },
+      { id: "r5-q12", question: "Sanju Samson (WK)", answer: "Wicketkeeper / Opener", clue: "Clean six-hitter in latest T20I squad", group: "WK / Finishers" },
+      { id: "r5-q13", question: "Hardik Pandya", answer: "All-Rounder · Clutch Pace", clue: "Finisher + crucial death-over wickets", group: "All-Rounders" },
+      { id: "r5-q14", question: "Yuvraj Singh", answer: "All-Rounder · 6 Sixes Icon", clue: "2007 World T20 superstar", group: "All-Rounders" },
+      { id: "r5-q15", question: "Ravindra Jadeja", answer: "All-Rounder · Gun Fielder", clue: "Quick overs + electric fielding", group: "All-Rounders" },
+      { id: "r5-q16", question: "Axar Patel", answer: "All-Rounder · Latest Clutch", clue: "Big wickets + promoted batting hero", group: "All-Rounders" },
+      { id: "r5-q17", question: "Jasprit Bumrah", answer: "Pace Bowler · #1 Overall Pick", clue: "Unplayable yorkers in every phase", group: "Bowlers" },
+      { id: "r5-q18", question: "Arshdeep Singh", answer: "Pace Bowler · Latest Powerplay", clue: "Swing upfront & clutch death bowling", group: "Bowlers" },
+      { id: "r5-q19", question: "Bhuvneshwar Kumar", answer: "Pace Bowler · Swing King", clue: "Early breakthroughs specialist", group: "Bowlers" },
+      { id: "r5-q20", question: "Varun Chakravarthy", answer: "Spin Bowler · Mystery Form", clue: "Latest T20I wicket-taker", group: "Bowlers" },
+      { id: "r5-q21", question: "Kuldeep Yadav", answer: "Spin Bowler · Wrist Spin", clue: "Middle-over strike weapon", group: "Bowlers" },
+      { id: "r5-q22", question: "Yuzvendra Chahal", answer: "Spin Bowler · T20 Veteran", clue: "Brave flighted leg-spin traps", group: "Bowlers" },
+      { id: "r5-q23", question: "Zaheer Khan", answer: "Pace Bowler · Legend", clue: "Left-arm seam & cutter master", group: "Bowlers" },
+      { id: "r5-q24", question: "R Ashwin", answer: "Spin Bowler · Tactical Brain", clue: "Carrom ball & powerplay control", group: "Bowlers" },
     ],
   },
   {
@@ -440,14 +466,24 @@ export const INITIAL_REEL_GAMES: ReelGame[] = [
     twistIdea:
       "Do a **Classic Telugu Movies Edition**: '₹40 Budget to watch ONLY 4 movies for the rest of your life!'",
     qaBank: [
-      { id: "r8-q1", question: "Prabhas × Sandeep Reddy Vanga", answer: "Spirit", clue: "Cost: 14 pts (Top hype)" },
-      { id: "r8-q2", question: "Pawan Kalyan × Sujeeth sequel hype", answer: "OG / OG 2", clue: "Cost: 12 pts" },
-      { id: "r8-q3", question: "SS Rajamouli × Mahesh Babu", answer: "Varanasi (SSMB29)", clue: "Cost: 14 pts (Biggest gamble)" },
-      { id: "r8-q4", question: "NTR × Prashanth Neel", answer: "Dragon", clue: "Cost: 11 pts" },
-      { id: "r8-q5", question: "Prabhas × Nag Ashwin Part 2", answer: "Kalki 2", clue: "Cost: 10 pts" },
-      { id: "r8-q6", question: "Prabhas × Prashanth Neel Part 2", answer: "Salaar 2", clue: "Cost: 10 pts" },
-      { id: "r8-q7", question: "Prabhas × Hanu Raghavapudi", answer: "Fauzi", clue: "Cost: 8 pts" },
-      { id: "r8-q8", question: "Value Budget Pick", answer: "Raaka / Paradise", clue: "Cost: 6 pts" },
+      { id: "r8-q1", question: "Spirit", answer: "Prabhas × Sandeep Reddy Vanga", clue: "Cop action drama · Ultra-high hype", cost: 14, group: "Tier 1 Mega" },
+      { id: "r8-q2", question: "SSMB29 / Varanasi", answer: "Mahesh Babu × SS Rajamouli", clue: "Globetrotting adventure epic", cost: 15, group: "Tier 1 Mega" },
+      { id: "r8-q3", question: "Dragon", answer: "Jr. NTR × Prashanth Neel", clue: "Dark mass action spectacle", cost: 12, group: "Tier 1 Mega" },
+      { id: "r8-q4", question: "Kalki 2898 AD: Part 2", answer: "Prabhas × Nag Ashwin", clue: "Mahabharata sci-fi sequel", cost: 13, group: "Tier 1 Mega" },
+      { id: "r8-q5", question: "Salaar 2: Shouryaanga Parvam", answer: "Prabhas × Prashanth Neel", clue: "Khansaar war finale", cost: 12, group: "Tier 1 Mega" },
+      { id: "r8-q6", question: "Pushpa 3: The Rampage", answer: "Allu Arjun × Sukumar", clue: "Pan-India sequel storm", cost: 13, group: "Tier 1 Mega" },
+      { id: "r8-q7", question: "AA22 × Atlee", answer: "Allu Arjun × Atlee", clue: "Mass sci-fi entertainer", cost: 11, group: "Tier 2 Hyped" },
+      { id: "r8-q8", question: "Fauzi", answer: "Prabhas × Hanu Raghavapudi", clue: "Period war-romance drama", cost: 9, group: "Tier 2 Hyped" },
+      { id: "r8-q9", question: "Peddi (RC16)", answer: "Ram Charan × Buchi Babu Sana", clue: "Rural sports action drama", cost: 10, group: "Tier 2 Hyped" },
+      { id: "r8-q10", question: "The Paradise", answer: "Nani × Srikanth Odela", clue: "Raw Dasara combo reunion", cost: 9, group: "Tier 2 Hyped" },
+      { id: "r8-q11", question: "Devara: Part 2", answer: "Jr. NTR × Koratala Siva", clue: "Coastal action sequel", cost: 8, group: "Tier 2 Hyped" },
+      { id: "r8-q12", question: "OG 2 / OG Universe", answer: "Pawan Kalyan × Sujeeth", clue: "Stylish gangster cult hype", cost: 12, group: "Tier 2 Hyped" },
+      { id: "r8-q13", question: "The Raja Saab", answer: "Prabhas × Maruthi", clue: "Horror-comedy commercial ride", cost: 7, group: "Value Picks" },
+      { id: "r8-q14", question: "Ustaad Bhagat Singh", answer: "Pawan Kalyan × Harish Shankar", clue: "Mass entertainer combo", cost: 8, group: "Value Picks" },
+      { id: "r8-q15", question: "Vishwambhara", answer: "Chiranjeevi × Vassishta", clue: "Socio-fantasy spectacle", cost: 8, group: "Value Picks" },
+      { id: "r8-q16", question: "Akhanda 2: Thaandavam", answer: "Balakrishna × Boyapati Srinu", clue: "Full-throttle mass sequel", cost: 9, group: "Value Picks" },
+      { id: "r8-q17", question: "G2 (Goodachari 2)", answer: "Adivi Sesh × Vinay Kumar", clue: "High-stakes spy thriller sequel", cost: 7, group: "Value Picks" },
+      { id: "r8-q18", question: "Dacoit", answer: "Adivi Sesh × Shaneil Deo", clue: "Intense romantic action drama", cost: 6, group: "Value Picks" },
     ],
   },
   {
