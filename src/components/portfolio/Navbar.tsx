@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, ChevronRight, Menu, Moon, Sun, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -111,6 +112,12 @@ export function Navbar() {
               </a>
             );
           })}
+          <Link
+            to="/reels"
+            className="rounded-full px-3.5 py-1.5 text-xs font-semibold text-amber-400 transition-all hover:bg-amber-400/10 hover:text-amber-300"
+          >
+            Reel Lab
+          </Link>
         </nav>
 
         {/* Right CTA & Theme button */}
@@ -179,6 +186,14 @@ export function Navbar() {
                   <ChevronRight className="h-4 w-4 text-muted-foreground" />
                 </a>
               ))}
+              <Link
+                to="/reels"
+                onClick={() => setOpen(false)}
+                className="flex items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold text-amber-400 transition hover:bg-amber-400/10"
+              >
+                <span>Reel Lab</span>
+                <ChevronRight className="h-4 w-4 text-amber-400/70" />
+              </Link>
               <div className="mt-2 pt-2 border-t border-border flex items-center justify-between px-2">
                 <a
                   href={PROFILE.whatsappUrl}
