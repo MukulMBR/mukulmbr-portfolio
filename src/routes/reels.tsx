@@ -184,7 +184,9 @@ function ReelGameLab() {
 
   useEffect(() => {
     if (selectedReelId) {
-      window.scrollTo(0, 0);
+      window.requestAnimationFrame(() => {
+        window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+      });
     }
   }, [selectedReelId]);
 

@@ -125,11 +125,11 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
-    scroll-behavior: smooth;
+    overflow-x: hidden;
+    overflow-y: auto;
   }
   body {
     background-image: var(--gradient-aurora);
-    background-attachment: fixed;
     transition: background-color 0.4s ease, color 0.4s ease;
   }
   ::selection { background: rgba(0, 240, 255, 0.25); color: #00f0ff; }
