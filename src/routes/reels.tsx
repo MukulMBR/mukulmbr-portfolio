@@ -254,14 +254,22 @@ function ReelGameLab() {
   const playableCount = useMemo(() => reels.filter((r) => r.isGame).length, [reels]);
 
   const openReelPage = (id: string) => {
-    setSelectedReelId(id);
-    setShowEmbed(false);
-    setEditingQaId(null);
-    setNewQaOpen(false);
-    setRevealAll(false);
-    setShoppingOpen(false);
-    setSpinOpen(false);
-    setAddReelOpen(false);
+    window.setTimeout(() => {
+      setSelectedReelId(id);
+      setShowEmbed(false);
+      setEditingQaId(null);
+      setNewQaOpen(false);
+      setRevealAll(false);
+      setShoppingOpen(false);
+      setSpinOpen(false);
+      setAddReelOpen(false);
+    }, 0);
+  };
+
+  const closeReelPage = () => {
+    window.setTimeout(() => {
+      setSelectedReelId(null);
+    }, 0);
   };
 
   const toggleProp = (reelId: string, prop: string) => {
@@ -748,11 +756,12 @@ function ReelGameLab() {
 
         {/* MAIN CONTENT: Either Full-Page Reel Detail OR Gallery */}
         {activeReel ? (
+          <div key={`detail-${activeReel.id}`}>
           <article className="space-y-5 pb-16">
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[#0d1222] p-3">
               <button
                 type="button"
-                onClick={() => setSelectedReelId(null)}
+                onClick={closeReelPage}
                 className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-bold text-white hover:bg-white hover:text-slate-950"
               >
                 <ArrowLeft className="h-4 w-4" />
@@ -1268,9 +1277,10 @@ function ReelGameLab() {
               </div>
             </div>
           </article>
+          </div>
         ) : (
           /* GALLERY / BATCH TEMPLATE VIEW */
-          <>
+          <div key="gallery-view">
             <section className="rounded-3xl border border-white/10 bg-[#0d1222]/90 p-5 sm:p-7">
               <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
                 <div className="max-w-2xl">
@@ -1606,7 +1616,7 @@ function ReelGameLab() {
                 </div>
               </section>
             )}
-          </>
+          </div>
         )}
       </main>
 
